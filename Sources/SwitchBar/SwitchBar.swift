@@ -140,7 +140,7 @@ final class SystemSwitchesManager: ObservableObject {
 
 // MARK: - Vibrant Frosted Glass Background
 struct VisualEffectView: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .popover
+    var material: NSVisualEffectView.Material = .hudWindow
     var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
 
     func makeNSView(context: Context) -> NSVisualEffectView {
@@ -148,6 +148,7 @@ struct VisualEffectView: NSViewRepresentable {
         view.material = material
         view.blendingMode = blendingMode
         view.state = .active
+        view.wantsLayer = true
         return view
     }
 
@@ -161,7 +162,7 @@ struct VisualEffectView: NSViewRepresentable {
 struct RowDivider: View {
     var body: some View {
         Divider()
-            .background(Color.white.opacity(0.08))
+            .background(Color.white.opacity(0.12))
             .padding(.horizontal, 14)
     }
 }
@@ -187,13 +188,13 @@ struct SwitchRow: View {
             // Text Labels
             VStack(alignment: .leading, spacing: 1.5) {
                 Text(title)
-                    .font(.system(size: 13, weight: .regular))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundColor(.white)
 
                 if let subtitle = subtitle {
                     Text(subtitle)
                         .font(.system(size: 10.5))
-                        .foregroundColor(Color.white.opacity(0.55))
+                        .foregroundColor(Color.white.opacity(0.65))
                 }
             }
 
@@ -222,13 +223,17 @@ struct PopoverContentView: View {
 
     var body: some View {
         ZStack {
-            // Native macOS backdrop blur
-            VisualEffectView(material: .popover, blendingMode: .behindWindow)
+            // Native macOS vibrant frosted glass (HUD translucency)
+            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
                 .ignoresSafeArea()
 
-            // Subtle dark translucent layer for crisp contrast over bright wallpapers
-            Color.black.opacity(0.14)
-                .ignoresSafeArea()
+            // Subtle luminous glass reflection
+            LinearGradient(
+                colors: [Color.white.opacity(0.06), Color.white.opacity(0.01), Color.black.opacity(0.04)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Switches List (starts directly at top, no bulky header)
