@@ -282,13 +282,26 @@ struct PopoverContentView: View {
                 Spacer(minLength: 2)
 
                 // Ultra-subtle minimal footer
-                HStack {
+                HStack(spacing: 10) {
                     Text("SwitchBar")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.25))
 
                     Spacer()
 
+                    // Settings Button
+                    Button(action: {
+                        AppDelegate.shared.openSettingsWindow()
+                    }) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundColor(Color.white.opacity(0.35))
+                            .padding(4)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Settings (Կարգավորումներ)")
+
+                    // Quit Button
                     Button(action: {
                         NSApplication.shared.terminate(nil)
                     }) {
@@ -312,10 +325,201 @@ struct PopoverContentView: View {
     }
 }
 
+// MARK: - Settings Helper Components
+struct SettingsSection<Content: View>: View {
+    let title: String
+    let content: Content
+
+    init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(Color.white.opacity(0.45))
+                .padding(.horizontal, 4)
+
+            VStack(alignment: .leading, spacing: 0) {
+                content
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.white.opacity(0.04))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                    )
+            )
+        }
+    }
+}
+
+struct SettingsSwitchItem: View {
+    let icon: String
+    let title: String
+    let desc: String
+    @Binding var isOn: Bool
+    var onChange: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .foregroundColor(.white)
+                .frame(width: 24, height: 24)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.white)
+
+                Text(desc)
+                    .font(.system(size: 11))
+                    .foregroundColor(Color.white.opacity(0.55))
+            }
+
+            Spacer()
+
+            Toggle("", isOn: Binding(
+                get: { isOn },
+                set: { val in
+                    isOn = val
+                    onChange(val)
+                }
+            ))
+            .toggleStyle(SwitchToggleStyle(tint: Color(red: 0.05, green: 0.48, blue: 1.0)))
+            .labelsHidden()
+        }
+    }
+}
+
+// MARK: - Settings / Main App Window View
+struct SettingsView: View {
+    @ObservedObject var switchesManager: SystemSwitchesManager
+
+    var body: some View {
+        ZStack {
+            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header Bar with App Icon & Title
+                HStack(spacing: 14) {
+                    if let appIcon = NSImage(named: "AppIcon") ?? NSImage(contentsOfFile: Bundle.main.path(forResource: "AppIcon", ofType: "png") ?? "") {
+                        Image(nsImage: appIcon)
+                            .resizable()
+                            .frame(width: 44, height: 44)
+                            .cornerRadius(10)
+                    } else {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(LinearGradient(colors: [Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: "switch.2")
+                                .font(.system(size: 20))
+                                .foregroundColor(.white)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("SwitchBar")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.white)
+
+                        Text("Version 1.0 • macOS Menu Bar Controls")
+                            .font(.system(size: 11))
+                            .foregroundColor(Color.white.opacity(0.55))
+                    }
+
+                    Spacer()
+                }
+                .padding(.horizontal, 22)
+                .padding(.top, 22)
+                .padding(.bottom, 14)
+
+                Divider()
+                    .background(Color.white.opacity(0.1))
+
+                // Scrollable Content
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        // Section: Active Switches
+                        SettingsSection(title: "Active Switches") {
+                            VStack(spacing: 12) {
+                                SettingsSwitchItem(
+                                    icon: "square.grid.3x3.fill",
+                                    title: "Hide Desktop Icons",
+                                    desc: "Quickly hide or show icons on the desktop",
+                                    isOn: $switchesManager.hideDesktopIcons
+                                ) { val in
+                                    switchesManager.setHideDesktopIcons(val)
+                                }
+
+                                Divider().background(Color.white.opacity(0.06))
+
+                                SettingsSwitchItem(
+                                    icon: "moon.stars.fill",
+                                    title: "Dark Mode",
+                                    desc: "Toggle macOS Dark and Light appearance",
+                                    isOn: $switchesManager.isDarkMode
+                                ) { val in
+                                    switchesManager.setDarkMode(val)
+                                }
+
+                                Divider().background(Color.white.opacity(0.06))
+
+                                SettingsSwitchItem(
+                                    icon: "cup.and.saucer.fill",
+                                    title: "Keep Awake",
+                                    desc: "Prevent Mac from sleeping while working",
+                                    isOn: $switchesManager.keepAwake
+                                ) { val in
+                                    switchesManager.setKeepAwake(val)
+                                }
+
+                                Divider().background(Color.white.opacity(0.06))
+
+                                SettingsSwitchItem(
+                                    icon: "eye.fill",
+                                    title: "Show Hidden Files",
+                                    desc: "Reveal hidden dotfiles and system files in Finder",
+                                    isOn: $switchesManager.showHiddenFiles
+                                ) { val in
+                                    switchesManager.setShowHiddenFiles(val)
+                                }
+                            }
+                        }
+
+                        // Section: Future Customization & Shortcuts
+                        SettingsSection(title: "Preferences") {
+                            HStack {
+                                Label("Menu Bar Shortcut", systemImage: "keyboard")
+                                    .font(.system(size: 12.5))
+                                    .foregroundColor(.white)
+                                Spacer()
+                                Text("Right-Click on Menu Bar")
+                                    .font(.system(size: 11.5, weight: .medium))
+                                    .foregroundColor(Color.white.opacity(0.45))
+                            }
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+        }
+        .frame(width: 480, height: 350)
+        .preferredColorScheme(.dark)
+    }
+}
+
 // MARK: - App Entrypoint & Delegate
 @MainActor
 @main
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static let shared = AppDelegate()
 
     static func main() {
@@ -327,6 +531,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
+    private var settingsWindow: NSWindow?
     private let switchesManager = SystemSwitchesManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -364,19 +569,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func handleStatusItemClick(_ sender: AnyObject?) {
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
             let menu = NSMenu()
+            
+            // Title
             let titleItem = NSMenuItem(title: "SwitchBar", action: nil, keyEquivalent: "")
             titleItem.isEnabled = false
             menu.addItem(titleItem)
+            
             menu.addItem(NSMenuItem.separator())
-            menu.addItem(NSMenuItem(title: "Quit SwitchBar", action: #selector(quitApp), keyEquivalent: "q"))
+
+            // Settings... (Right before Quit)
+            let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettingsWindow), keyEquivalent: ",")
+            settingsItem.target = self
+            menu.addItem(settingsItem)
+
+            menu.addItem(NSMenuItem.separator())
+            
+            // Quit
+            let quitItem = NSMenuItem(title: "Quit SwitchBar", action: #selector(quitApp), keyEquivalent: "q")
+            quitItem.target = self
+            menu.addItem(quitItem)
 
             statusItem.menu = menu
             statusItem.button?.performClick(nil)
-            statusItem.menu = nil
+            DispatchQueue.main.async { [weak self] in
+                self?.statusItem.menu = nil
+            }
             return
         }
 
-        // Left-click or script trigger toggles popover
+        // Left-click toggles popover
         guard let button = statusItem.button else { return }
 
         if popover.isShown {
@@ -385,6 +606,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switchesManager.refreshAll()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    @objc func openSettingsWindow() {
+        if popover.isShown {
+            popover.performClose(nil)
+        }
+
+        NSApp.setActivationPolicy(.regular)
+
+        if let win = settingsWindow {
+            win.makeKeyAndOrderFront(nil)
+            win.orderFrontRegardless()
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let settingsView = SettingsView(switchesManager: switchesManager)
+        let hosting = NSHostingController(rootView: settingsView)
+
+        let win = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 350),
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = "SwitchBar Settings"
+        win.titlebarAppearsTransparent = true
+        win.titleVisibility = .visible
+        win.isReleasedWhenClosed = false
+        win.delegate = self
+        win.center()
+        win.contentViewController = hosting
+
+        self.settingsWindow = win
+        win.makeKeyAndOrderFront(nil)
+        win.orderFrontRegardless()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
     }
 
     @objc func quitApp() {
