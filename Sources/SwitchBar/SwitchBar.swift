@@ -307,9 +307,19 @@ struct PopoverContentView: View {
     }
 }
 
-// MARK: - App Delegate
+// MARK: - App Entrypoint & Delegate
 @MainActor
+@main
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    static let shared = AppDelegate()
+
+    static func main() {
+        let app = NSApplication.shared
+        app.delegate = AppDelegate.shared
+        app.finishLaunching()
+        app.run()
+    }
+
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private let switchesManager = SystemSwitchesManager()
@@ -368,24 +378,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             popover.performClose(sender)
         } else {
             switchesManager.refreshAll()
-            NSApp.activate(ignoringOtherApps: true)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }
 
     @objc func quitApp() {
         NSApplication.shared.terminate(nil)
-    }
-}
-
-// MARK: - App Entrypoint
-@main
-struct SwitchBarApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-
-    var body: some Scene {
-        Settings {
-            EmptyView()
-        }
     }
 }
