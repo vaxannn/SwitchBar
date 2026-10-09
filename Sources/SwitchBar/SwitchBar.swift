@@ -1,47 +1,139 @@
 import Cocoa
 import SwiftUI
+import IOKit.pwr_mgt
 
-// MARK: - Dark Mode Manager
+// MARK: - System Switches Manager (Zero-Polling, Push Notification Driven)
 @MainActor
-final class DarkModeManager: ObservableObject {
+final class SystemSwitchesManager: ObservableObject {
     @Published var isDarkMode: Bool = false
-    
+    @Published var hideDesktopIcons: Bool = false
+    @Published var keepAwake: Bool = false
+    @Published var showHiddenFiles: Bool = false
+
+    private var keepAwakeAssertionID: IOPMAssertionID = 0
+
     init() {
+        refreshAll()
+        setupListeners()
+    }
+
+    deinit {
+        if keepAwakeAssertionID != 0 {
+            IOPMAssertionRelease(keepAwakeAssertionID)
+        }
+    }
+
+    func refreshAll() {
         self.isDarkMode = Self.queryDarkMode()
-        
-        // Listen to macOS system theme changes in real-time
+        self.hideDesktopIcons = Self.queryHideDesktop()
+        self.showHiddenFiles = Self.queryShowHiddenFiles()
+    }
+
+    private func setupListeners() {
+        // Event-driven macOS system notification for dark mode change - 0% CPU polling
         DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
             object: nil,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.isDarkMode = DarkModeManager.queryDarkMode()
+                self?.isDarkMode = SystemSwitchesManager.queryDarkMode()
             }
         }
     }
-    
+
+    // MARK: - Dark Mode
     static func queryDarkMode() -> Bool {
         if let mode = CFPreferencesCopyAppValue("AppleInterfaceStyle" as CFString, kCFPreferencesAnyApplication) as? String {
             return mode == "Dark"
         }
         return false
     }
-    
+
     func setDarkMode(_ enabled: Bool) {
         self.isDarkMode = enabled
         DispatchQueue.global(qos: .userInitiated).async {
+            let script = "tell application \"System Events\" to tell appearance preferences to set dark mode to \(enabled)"
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            process.arguments = [
-                "-e",
-                "tell application \"System Events\" to tell appearance preferences to set dark mode to \(enabled)"
-            ]
-            do {
-                try process.run()
-            } catch {
-                print("Failed to run osascript: \(error)")
+            process.arguments = ["-e", script]
+            try? process.run()
+        }
+    }
+
+    // MARK: - Hide Desktop Icons
+    static func queryHideDesktop() -> Bool {
+        if let val = CFPreferencesCopyAppValue("CreateDesktop" as CFString, "com.apple.finder" as CFString) as? Bool {
+            return !val
+        }
+        return false
+    }
+
+    func setHideDesktopIcons(_ hide: Bool) {
+        self.hideDesktopIcons = hide
+        DispatchQueue.global(qos: .userInitiated).async {
+            let createDesktop = !hide
+            let p1 = Process()
+            p1.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
+            p1.arguments = ["write", "com.apple.finder", "CreateDesktop", "-bool", createDesktop ? "true" : "false"]
+            try? p1.run()
+            p1.waitUntilExit()
+
+            let p2 = Process()
+            p2.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+            p2.arguments = ["Finder"]
+            try? p2.run()
+        }
+    }
+
+    // MARK: - Keep Awake (Pure macOS IOKit C API, 0% CPU, 0 Energy Impact)
+    func setKeepAwake(_ enabled: Bool) {
+        self.keepAwake = enabled
+        if enabled {
+            if keepAwakeAssertionID == 0 {
+                var assertionID: IOPMAssertionID = 0
+                let result = IOPMAssertionCreateWithName(
+                    kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
+                    IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                    "SwitchBar Keep Awake" as CFString,
+                    &assertionID
+                )
+                if result == kIOReturnSuccess {
+                    self.keepAwakeAssertionID = assertionID
+                }
             }
+        } else {
+            if keepAwakeAssertionID != 0 {
+                IOPMAssertionRelease(keepAwakeAssertionID)
+                keepAwakeAssertionID = 0
+            }
+        }
+    }
+
+    // MARK: - Show Hidden Files
+    static func queryShowHiddenFiles() -> Bool {
+        if let val = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? Bool {
+            return val
+        }
+        if let str = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? String {
+            return str == "YES" || str == "true"
+        }
+        return false
+    }
+
+    func setShowHiddenFiles(_ show: Bool) {
+        self.showHiddenFiles = show
+        DispatchQueue.global(qos: .userInitiated).async {
+            let p1 = Process()
+            p1.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
+            p1.arguments = ["write", "com.apple.finder", "AppleShowAllFiles", "-bool", show ? "true" : "false"]
+            try? p1.run()
+            p1.waitUntilExit()
+
+            let p2 = Process()
+            p2.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+            p2.arguments = ["Finder"]
+            try? p2.run()
         }
     }
 }
@@ -65,7 +157,16 @@ struct VisualEffectView: NSViewRepresentable {
     }
 }
 
-// MARK: - Individual Switch Row (Control Center style)
+// MARK: - Row Divider
+struct RowDivider: View {
+    var body: some View {
+        Divider()
+            .background(Color.white.opacity(0.08))
+            .padding(.horizontal, 14)
+    }
+}
+
+// MARK: - Switch Row (Compact, Exact One Switch / Reference Style)
 struct SwitchRow: View {
     let iconName: String
     let title: String
@@ -74,31 +175,31 @@ struct SwitchRow: View {
     var onChange: (Bool) -> Void
 
     var body: some View {
-        HStack(spacing: 14) {
-            // Icon
+        HStack(spacing: 12) {
+            // Icon Container (clean centered alignment)
             ZStack {
                 Image(systemName: iconName)
-                    .font(.system(size: 18, weight: .regular))
+                    .font(.system(size: 16, weight: .regular))
                     .foregroundColor(.white)
             }
-            .frame(width: 26, height: 26)
+            .frame(width: 24, height: 24)
 
-            // Text labels
-            VStack(alignment: .leading, spacing: 2) {
+            // Text Labels
+            VStack(alignment: .leading, spacing: 1.5) {
                 Text(title)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 13, weight: .regular))
                     .foregroundColor(.white)
 
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .font(.system(size: 11))
+                        .font(.system(size: 10.5))
                         .foregroundColor(Color.white.opacity(0.55))
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            // Native Apple Toggle with vivid blue accent
+            // Apple Native Blue Switch
             Toggle("", isOn: Binding(
                 get: { isOn },
                 set: { val in
@@ -106,79 +207,103 @@ struct SwitchRow: View {
                     onChange(val)
                 }
             ))
-            .toggleStyle(SwitchToggleStyle(tint: Color(red: 0.0, green: 0.48, blue: 1.0)))
+            .toggleStyle(SwitchToggleStyle(tint: Color(red: 0.05, green: 0.48, blue: 1.0)))
             .labelsHidden()
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .padding(.vertical, subtitle == nil ? 7.5 : 5.5)
         .contentShape(Rectangle())
     }
 }
 
-// MARK: - Main Popover View
+// MARK: - Popover Content View (Translucent, Compact, Zero-Lag)
 struct PopoverContentView: View {
-    @ObservedObject var darkModeManager: DarkModeManager
+    @ObservedObject var switches: SystemSwitchesManager
 
     var body: some View {
         ZStack {
-            // Visual Effect (macOS dynamic blur)
+            // Native macOS backdrop blur
             VisualEffectView(material: .popover, blendingMode: .behindWindow)
                 .ignoresSafeArea()
 
-            // Subtle dark overlay to match screenshot tone
-            Color.black.opacity(0.3)
+            // Subtle dark translucent layer for crisp contrast over bright wallpapers
+            Color.black.opacity(0.14)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Header Bar
+                // Switches List (starts directly at top, no bulky header)
+                VStack(spacing: 0) {
+                    SwitchRow(
+                        iconName: "square.grid.3x3.fill",
+                        title: "Hide Desktop Icons",
+                        isOn: $switches.hideDesktopIcons
+                    ) { val in
+                        switches.setHideDesktopIcons(val)
+                    }
+
+                    RowDivider()
+
+                    SwitchRow(
+                        iconName: "moon.stars.fill",
+                        title: "Dark Mode",
+                        isOn: $switches.isDarkMode
+                    ) { val in
+                        switches.setDarkMode(val)
+                    }
+
+                    RowDivider()
+
+                    SwitchRow(
+                        iconName: "cup.and.saucer.fill",
+                        title: "Keep Awake",
+                        subtitle: "Activate indefinitely",
+                        isOn: $switches.keepAwake
+                    ) { val in
+                        switches.setKeepAwake(val)
+                    }
+
+                    RowDivider()
+
+                    SwitchRow(
+                        iconName: "eye.fill",
+                        title: "Show Hidden Files",
+                        isOn: $switches.showHiddenFiles
+                    ) { val in
+                        switches.setShowHiddenFiles(val)
+                    }
+                }
+                .padding(.top, 6)
+
+                Spacer(minLength: 2)
+
+                // Ultra-subtle minimal footer
                 HStack {
                     Text("SwitchBar")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(Color.white.opacity(0.85))
-                    
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.25))
+
                     Spacer()
-                    
+
                     Button(action: {
                         NSApplication.shared.terminate(nil)
                     }) {
                         Image(systemName: "power")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(Color.white.opacity(0.55))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(Color.white.opacity(0.35))
                             .padding(4)
                     }
                     .buttonStyle(.plain)
-                    .help("Փակել ծրագիրը")
+                    .help("Փակել SwitchBar-ը")
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-
-                Divider()
-                    .background(Color.white.opacity(0.12))
-
-                // Switches List
-                VStack(spacing: 0) {
-                    // Feature 1: Dark Mode
-                    SwitchRow(
-                        iconName: "moon.stars.fill",
-                        title: "Dark Mode",
-                        subtitle: darkModeManager.isDarkMode ? "Միացված է" : "Անջատված է",
-                        isOn: $darkModeManager.isDarkMode
-                    ) { newValue in
-                        darkModeManager.setDarkMode(newValue)
-                    }
-
-                    Divider()
-                        .background(Color.white.opacity(0.08))
-                        .padding(.horizontal, 16)
-                }
-                .padding(.vertical, 2)
-
-                Spacer(minLength: 0)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 6)
             }
         }
-        .frame(width: 310, height: 110)
+        .frame(width: 255, height: 185)
         .preferredColorScheme(.dark)
+        .onAppear {
+            switches.refreshAll()
+        }
     }
 }
 
@@ -187,7 +312,7 @@ struct PopoverContentView: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
-    private let darkModeManager = DarkModeManager()
+    private let switchesManager = SystemSwitchesManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -199,30 +324,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 image.isTemplate = true
                 button.image = image
             }
-            button.action = #selector(togglePopover(_:))
+            button.action = #selector(handleStatusItemClick(_:))
             button.target = self
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
-        // Popover Window
+        // Native Translucent Popover
         let pop = NSPopover()
-        pop.contentSize = NSSize(width: 310, height: 110)
+        pop.contentSize = NSSize(width: 255, height: 185)
         pop.behavior = .transient
         pop.animates = true
-        pop.contentViewController = NSHostingController(
-            rootView: PopoverContentView(darkModeManager: darkModeManager)
+        pop.appearance = NSAppearance(named: .vibrantDark)
+
+        let hostingController = NSHostingController(
+            rootView: PopoverContentView(switches: switchesManager)
         )
+        hostingController.view.wantsLayer = true
+        hostingController.view.layer?.backgroundColor = NSColor.clear.cgColor
+        pop.contentViewController = hostingController
+
         self.popover = pop
     }
 
-    @objc func togglePopover(_ sender: AnyObject?) {
+    @objc func handleStatusItemClick(_ sender: AnyObject?) {
+        if let event = NSApp.currentEvent, event.type == .rightMouseUp {
+            let menu = NSMenu()
+            let titleItem = NSMenuItem(title: "SwitchBar", action: nil, keyEquivalent: "")
+            titleItem.isEnabled = false
+            menu.addItem(titleItem)
+            menu.addItem(NSMenuItem.separator())
+            menu.addItem(NSMenuItem(title: "Quit SwitchBar", action: #selector(quitApp), keyEquivalent: "q"))
+
+            statusItem.menu = menu
+            statusItem.button?.performClick(nil)
+            statusItem.menu = nil
+            return
+        }
+
+        // Left-click or script trigger toggles popover
         guard let button = statusItem.button else { return }
 
         if popover.isShown {
             popover.performClose(sender)
         } else {
+            switchesManager.refreshAll()
             NSApp.activate(ignoringOtherApps: true)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    @objc func quitApp() {
+        NSApplication.shared.terminate(nil)
     }
 }
 
