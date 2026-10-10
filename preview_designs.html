@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwitchBar — Liquid Glass & Blur Concepts (5 Designs)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+      --accent-blue: #0A84FF;
+      --accent-glow: rgba(10, 132, 255, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: #0b0d14;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Dynamic macOS Wallpaper Background with animated fluid blobs */
+    .wallpaper-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 20% 30%, #1e1040 0%, #0d0f1a 60%),
+                  radial-gradient(circle at 80% 20%, #063970 0%, transparent 50%),
+                  radial-gradient(circle at 50% 80%, #3b1054 0%, transparent 60%);
+      transition: all 0.6s ease;
+    }
+
+    .wallpaper-bg.sonoma {
+      background: radial-gradient(circle at 15% 25%, #ff5e3a 0%, transparent 45%),
+                  radial-gradient(circle at 85% 15%, #ff2a6d 0%, transparent 40%),
+                  radial-gradient(circle at 50% 80%, #0575e6 0%, #000428 70%);
+    }
+
+    .wallpaper-bg.aurora {
+      background: radial-gradient(circle at 30% 20%, #00b4db 0%, transparent 50%),
+                  radial-gradient(circle at 80% 70%, #8e2de2 0%, transparent 55%),
+                  radial-gradient(circle at 10% 85%, #00f2fe 0%, #090a0f 70%);
+    }
+
+    .wallpaper-bg.sequoia {
+      background: radial-gradient(circle at 75% 30%, #1e5246 0%, transparent 50%),
+                  radial-gradient(circle at 25% 65%, #3d2314 0%, transparent 55%),
+                  radial-gradient(circle at 50% 20%, #0d324d 0%, #050b14 80%);
+    }
+
+    .liquid-mesh {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.7;
+      background-image: 
+        radial-gradient(circle at 35% 45%, rgba(0, 122, 255, 0.35) 0%, transparent 35%),
+        radial-gradient(circle at 65% 55%, rgba(175, 82, 222, 0.3) 0%, transparent 35%),
+        radial-gradient(circle at 50% 30%, rgba(50, 215, 75, 0.2) 0%, transparent 30%);
+      filter: blur(80px);
+      animation: rotateMesh 22s linear infinite;
+    }
+
+    @keyframes rotateMesh {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Content Area */
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1380px;
+      padding: 40px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #70b8ff;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.72) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.65);
+      max-width: 620px;
+      line-height: 1.5;
+    }
+
+    /* Controls Bar: Wallpapers & Views */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 38px;
+      background: rgba(18, 20, 29, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 500;
+    }
+
+    .wp-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .wp-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .wp-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .wp-btn.active {
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.7);
+    }
+
+    .wp-1 { background: linear-gradient(135deg, #1e1040, #063970); }
+    .wp-2 { background: linear-gradient(135deg, #ff5e3a, #0575e6); }
+    .wp-3 { background: linear-gradient(135deg, #00b4db, #8e2de2); }
+    .wp-4 { background: linear-gradient(135deg, #1e5246, #0d324d); }
+
+    .divider-v {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Grid of Designs */
+    .designs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 28px;
+      width: 100%;
+      align-items: start;
+    }
+
+    /* Card Wrapper */
+    .concept-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 24px;
+      padding: 22px 18px 24px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .concept-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #92b8ff;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .concept-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .concept-desc {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.55);
+      text-align: center;
+      margin-bottom: 20px;
+      min-height: 32px;
+      line-height: 1.35;
+    }
+
+    /* Simulated macOS Menu Bar Notch / Anchor */
+    .menu-bar-notch {
+      width: 44px;
+      height: 8px;
+      border-radius: 4px 4px 0 0;
+      background: rgba(255, 255, 255, 0.12);
+      margin-bottom: -1px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .menu-bar-notch::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: #0A84FF;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z'/%3E%3C/svg%3E") no-repeat center;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z'/%3E%3C/svg%3E") no-repeat center;
+      position: absolute;
+      top: -12px;
+    }
+
+    /* Common Popover Outer Frame */
+    .popover-frame {
+      width: 236px;
+      border-radius: 14px;
+      overflow: hidden;
+      user-select: none;
+      position: relative;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    /* ----------------------------------------------------
+       STYLE 1: macOS Sequoia Liquid Frost (Cupertino Luxe)
+       ---------------------------------------------------- */
+    .style-1 {
+      background: rgba(28, 28, 35, 0.62);
+      backdrop-filter: blur(34px) saturate(210%);
+      -webkit-backdrop-filter: blur(34px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.3),
+        0 20px 48px rgba(0, 0, 0, 0.6);
+    }
+    .style-1 .row-item {
+      padding: 5px 8px;
+      border-radius: 8px;
+      margin: 2px 5px;
+      transition: background 0.15s ease;
+      cursor: pointer;
+    }
+    .style-1 .row-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .style-1 .icon-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.85);
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .style-1 .row-item.active .icon-badge {
+      background: rgba(10, 132, 255, 0.22);
+      border-color: rgba(10, 132, 255, 0.45);
+      color: #38a2ff;
+      box-shadow: 0 0 10px rgba(10, 132, 255, 0.35);
+    }
+
+    /* ----------------------------------------------------
+       STYLE 2: Obsidian Cyber Smoked Glass
+       ---------------------------------------------------- */
+    .style-2 {
+      background: rgba(9, 11, 16, 0.82);
+      backdrop-filter: blur(40px) saturate(160%);
+      -webkit-backdrop-filter: blur(40px) saturate(160%);
+      border: 1px solid rgba(80, 130, 255, 0.25);
+      box-shadow: 
+        0 0 20px rgba(0, 102, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 25px 50px rgba(0, 0, 0, 0.7);
+    }
+    .style-2 .row-item {
+      padding: 5px 8px;
+      border-radius: 7px;
+      margin: 2px 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .style-2 .row-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .style-2 .icon-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      background: rgba(15, 20, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.75);
+    }
+    .style-2 .row-item.active .icon-badge {
+      background: linear-gradient(135deg, rgba(0, 110, 255, 0.35), rgba(90, 0, 255, 0.25));
+      border-color: #0A84FF;
+      color: #61b5ff;
+      box-shadow: 0 0 12px rgba(10, 132, 255, 0.5);
+    }
+    .style-2 .toggle-switch.active {
+      background: linear-gradient(90deg, #0070f3, #7928ca) !important;
+      box-shadow: 0 0 12px rgba(121, 40, 202, 0.5);
+    }
+
+    /* ----------------------------------------------------
+       STYLE 3: Aurora Iridescent Fluid Glass
+       ---------------------------------------------------- */
+    .style-3 {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%),
+                  rgba(20, 24, 38, 0.5);
+      backdrop-filter: blur(36px) saturate(220%);
+      -webkit-backdrop-filter: blur(36px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      position: relative;
+    }
+    .style-3::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(25px);
+    }
+    .style-3 .row-item {
+      padding: 5px 8px;
+      border-radius: 8px;
+      margin: 2px 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .style-3 .row-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .style-3 .icon-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .style-3 .row-item.active .icon-badge {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.3), rgba(79, 172, 254, 0.35));
+      border-color: rgba(0, 242, 254, 0.6);
+      color: #00f2fe;
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+    }
+    .style-3 .toggle-switch.active {
+      background: linear-gradient(90deg, #00f2fe, #4facfe) !important;
+    }
+
+    /* ----------------------------------------------------
+       STYLE 4: Nordic Modular Floating Tiles
+       ---------------------------------------------------- */
+    .style-4 {
+      background: rgba(16, 18, 24, 0.65);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 0;
+    }
+    .style-4 .row-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 9px;
+      margin: 3.5px 7px;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .style-4 .row-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: scale(1.01);
+    }
+    .style-4 .icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .style-4 .row-item.active {
+      border-color: rgba(10, 132, 255, 0.3);
+      background: rgba(10, 132, 255, 0.07);
+    }
+    .style-4 .row-item.active .icon-badge {
+      background: #0A84FF;
+      color: #fff;
+    }
+
+    /* ----------------------------------------------------
+       STYLE 5: VisionOS Spatial Glass (Ultra Refractive 3D)
+       ---------------------------------------------------- */
+    .style-5 {
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 80%),
+                  rgba(24, 25, 36, 0.72);
+      backdrop-filter: blur(45px) saturate(240%);
+      -webkit-backdrop-filter: blur(45px) saturate(240%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .style-5 .row-item {
+      padding: 5px 8px;
+      border-radius: 8px;
+      margin: 2px 5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .style-5 .row-item:hover {
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    .style-5 .icon-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .style-5 .row-item.active .icon-badge {
+      background: linear-gradient(135deg, #0A84FF, #0051d5);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(10, 132, 255, 0.5);
+    }
+    .style-5 .toggle-switch.active {
+      box-shadow: 0 0 10px rgba(10, 132, 255, 0.6), inset 0 1px 1px rgba(255,255,255,0.4) !important;
+    }
+
+    /* Common Components inside Popover */
+    .popover-content {
+      padding-top: 6px;
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-badge svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .labels {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex: 1;
+    }
+
+    .title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.95);
+      letter-spacing: -0.1px;
+    }
+
+    .subtitle {
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    /* Apple Modern Pill Switch */
+    .toggle-switch {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.active {
+      background: #0A84FF;
+    }
+
+    .toggle-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .toggle-switch.active .toggle-thumb {
+      transform: translateX(15px);
+    }
+
+    /* Popover Divider & Footer */
+    .pop-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 4px 10px;
+    }
+
+    .pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 6px;
+    }
+
+    .footer-brand {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      border: none;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .action-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    /* Selection Action Area */
+    .select-bar {
+      margin-top: 18px;
+      width: 100%;
+    }
+
+    .select-btn {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .select-btn:hover {
+      background: #0A84FF;
+      border-color: #0A84FF;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .select-btn.selected {
+      background: #30D158;
+      border-color: #30D158;
+      box-shadow: 0 4px 14px rgba(48, 209, 88, 0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .designs-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic Wallpaper Layer -->
+  <div class="wallpaper-bg" id="wallpaperBg"></div>
+  <div class="liquid-mesh"></div>
+
+  <div class="container">
+    <header>
+      <div class="badge-pill">
+        <span>✨ 5 Liquid Glass & Blur Concepts</span>
+      </div>
+      <h1>SwitchBar Design Showcase</h1>
+      <p class="subtitle">
+        Կտտացրեք ցանկացած թուգլի վրա՝ ռեալ անիմացիաներն ու լույսերը տեսնելու համար։ Փոխեք ֆոնը՝ տեսնելու թափանցիկության և frosted glass blur-ի էֆեկտը։
+      </p>
+    </header>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <span class="ctrl-label">Պաստառի ոճ (Wallpaper):</span>
+      <div class="wp-btns">
+        <button class="wp-btn wp-1 active" title="Default Dark Void" onclick="setWallpaper('', this)"></button>
+        <button class="wp-btn wp-2" title="Sonoma Sunset" onclick="setWallpaper('sonoma', this)"></button>
+        <button class="wp-btn wp-3" title="Aurora Cyan & Violet" onclick="setWallpaper('aurora', this)"></button>
+        <button class="wp-btn wp-4" title="Sequoia Forest Deep" onclick="setWallpaper('sequoia', this)"></button>
+      </div>
+      <div class="divider-v"></div>
+      <span class="hint-text">💡 Բոլոր switch-երը ինտերակտիվ են</span>
+    </div>
+
+    <!-- 5 Concepts Grid -->
+    <div class="designs-grid">
+
+      <!-- ================= OPTION 1 ================= -->
+      <div class="concept-card" id="card-1">
+        <span class="concept-badge">Տարբերակ 1</span>
+        <h3 class="concept-title">Sequoia Liquid Frost</h3>
+        <p class="concept-desc">Apple Cupertino դասական frosted glass: Մաքուր, 210% saturation blur, նուրբ 1px ապակյա եզրագիծ։</p>
+        
+        <div class="menu-bar-notch"></div>
+        <div class="popover-frame style-1">
+          <div class="popover-content">
+            <!-- Row 1 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Hide Desktop Icons</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-1.9.18 10 10 0 1 1-8.22 8.22A10 10 0 0 0 12.3 2z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Dark Mode</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Keep Awake</span>
+                <span class="subtitle">Indefinitely</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Show Hidden Files</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="pop-divider"></div>
+
+            <div class="pop-footer">
+              <span class="footer-brand">SwitchBar</span>
+              <div class="footer-actions">
+                <button class="action-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+                <button class="action-btn" title="Quit"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.88-3.9 2.29-5.18L5.87 5.17A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 0 0-3.17-6.83z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-bar">
+          <button class="select-btn" onclick="selectDesign(1, 'Sequoia Liquid Frost')">Ընտրել Տարբերակ 1</button>
+        </div>
+      </div>
+
+      <!-- ================= OPTION 2 ================= -->
+      <div class="concept-card" id="card-2">
+        <span class="concept-badge">Տարբերակ 2</span>
+        <h3 class="concept-title">Obsidian Cyber Glow</h3>
+        <p class="concept-desc">Մուգ ծխագույն սև ապակի՝ կապույտ-մանուշակագույն նեոնային փայլով ու պրեմիում darkroom զգացողությամբ։</p>
+        
+        <div class="menu-bar-notch"></div>
+        <div class="popover-frame style-2">
+          <div class="popover-content">
+            <!-- Row 1 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Hide Desktop Icons</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-1.9.18 10 10 0 1 1-8.22 8.22A10 10 0 0 0 12.3 2z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Dark Mode</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Keep Awake</span>
+                <span class="subtitle">Indefinitely</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Show Hidden Files</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="pop-divider"></div>
+
+            <div class="pop-footer">
+              <span class="footer-brand">SwitchBar</span>
+              <div class="footer-actions">
+                <button class="action-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+                <button class="action-btn" title="Quit"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.88-3.9 2.29-5.18L5.87 5.17A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 0 0-3.17-6.83z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-bar">
+          <button class="select-btn" onclick="selectDesign(2, 'Obsidian Cyber Glow')">Ընտրել Տարբերակ 2</button>
+        </div>
+      </div>
+
+      <!-- ================= OPTION 3 ================= -->
+      <div class="concept-card" id="card-3">
+        <span class="concept-badge">Տարբերակ 3</span>
+        <h3 class="concept-title">Aurora Iridescent</h3>
+        <p class="concept-desc">Լույսի ռեֆրակցիայով հեղուկ ապակի (Liquid mesh). Փիրուզագույն (Cyan) ակտիվ նրբերանգներով։</p>
+        
+        <div class="menu-bar-notch"></div>
+        <div class="popover-frame style-3">
+          <div class="popover-content">
+            <!-- Row 1 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Hide Desktop Icons</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-1.9.18 10 10 0 1 1-8.22 8.22A10 10 0 0 0 12.3 2z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Dark Mode</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Keep Awake</span>
+                <span class="subtitle">Indefinitely</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Show Hidden Files</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="pop-divider"></div>
+
+            <div class="pop-footer">
+              <span class="footer-brand">SwitchBar</span>
+              <div class="footer-actions">
+                <button class="action-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+                <button class="action-btn" title="Quit"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.88-3.9 2.29-5.18L5.87 5.17A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 0 0-3.17-6.83z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-bar">
+          <button class="select-btn" onclick="selectDesign(3, 'Aurora Iridescent')">Ընտրել Տարբերակ 3</button>
+        </div>
+      </div>
+
+      <!-- ================= OPTION 4 ================= -->
+      <div class="concept-card" id="card-4">
+        <span class="concept-badge">Տարբերակ 4</span>
+        <h3 class="concept-title">Nordic Modular Tiles</h3>
+        <p class="concept-desc">Յուրաքանչյուր switch ինքնուրույն լողացող ապակյա քարտ է (Linear / Arc ոճ)։ Գերկոկիկ և ժամանակակից։</p>
+        
+        <div class="menu-bar-notch"></div>
+        <div class="popover-frame style-4">
+          <div class="popover-content">
+            <!-- Row 1 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Hide Desktop Icons</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-1.9.18 10 10 0 1 1-8.22 8.22A10 10 0 0 0 12.3 2z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Dark Mode</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Keep Awake</span>
+                <span class="subtitle">Indefinitely</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Show Hidden Files</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="pop-divider"></div>
+
+            <div class="pop-footer">
+              <span class="footer-brand">SwitchBar</span>
+              <div class="footer-actions">
+                <button class="action-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+                <button class="action-btn" title="Quit"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.88-3.9 2.29-5.18L5.87 5.17A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 0 0-3.17-6.83z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-bar">
+          <button class="select-btn" onclick="selectDesign(4, 'Nordic Modular Tiles')">Ընտրել Տարբերակ 4</button>
+        </div>
+      </div>
+
+      <!-- ================= OPTION 5 ================= -->
+      <div class="concept-card" id="card-5">
+        <span class="concept-badge">Տարբերակ 5</span>
+        <h3 class="concept-title">VisionOS Spatial Glass</h3>
+        <p class="concept-desc">3D լույսի անդրադարձումներով (bevel/emboss), խորը 240% blur և տարածական ֆուտուրիստական շքեղություն։</p>
+        
+        <div class="menu-bar-notch"></div>
+        <div class="popover-frame style-5">
+          <div class="popover-content">
+            <!-- Row 1 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Hide Desktop Icons</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-item active" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-1.9.18 10 10 0 1 1-8.22 8.22A10 10 0 0 0 12.3 2z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Dark Mode</span>
+              </div>
+              <div class="toggle-switch active"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Keep Awake</span>
+                <span class="subtitle">Indefinitely</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row-item" onclick="toggleRow(this)">
+              <div class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <div class="labels">
+                <span class="title">Show Hidden Files</span>
+              </div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="pop-divider"></div>
+
+            <div class="pop-footer">
+              <span class="footer-brand">SwitchBar</span>
+              <div class="footer-actions">
+                <button class="action-btn" title="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+                <button class="action-btn" title="Quit"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.88-3.9 2.29-5.18L5.87 5.17A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 0 0-3.17-6.83z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-bar">
+          <button class="select-btn" onclick="selectDesign(5, 'VisionOS Spatial Glass')">Ընտրել Տարբերակ 5</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Toggle switch handler
+    function toggleRow(row) {
+      row.classList.toggle('active');
+      const sw = row.querySelector('.toggle-switch');
+      if (sw) {
+        sw.classList.toggle('active');
+      }
+    }
+
+    // Wallpaper Switcher
+    function setWallpaper(type, btn) {
+      const bg = document.getElementById('wallpaperBg');
+      bg.className = 'wallpaper-bg ' + type;
+      
+      document.querySelectorAll('.wp-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Selection helper
+    function selectDesign(id, name) {
+      document.querySelectorAll('.select-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.innerHTML = b.innerHTML.replace('✓ Ընտրված է', 'Ընտրել');
+      });
+
+      const clickedBtn = event.currentTarget;
+      clickedBtn.classList.add('selected');
+      clickedBtn.innerHTML = `✓ Ընտրված է (Տարբերակ ${id})`;
+
+      // Copy notice
+      alert(`Դուք ընտրեցիք "${name}" (Տարբերակ ${id})։ Կարող եք չատում գրել "Տարբերակ ${id}" կամ ընտրել այլ տարբերակ, և մենք այն անմիջապես կներդնենք SwitchBar-ի մեջ։`);
+    }
+  </script>
+</body>
+</html>

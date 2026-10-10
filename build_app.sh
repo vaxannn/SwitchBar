@@ -45,4 +45,9 @@ EOF
 
 codesign --force --deep --sign - "$APP_BUNDLE"
 
-echo "✅ SwitchBar.app built successfully!"
+echo "📂 Installing to /Applications..."
+rm -rf "/Applications/$APP_BUNDLE"
+cp -R "$APP_BUNDLE" "/Applications/$APP_BUNDLE"
+codesign --force --deep --sign - "/Applications/$APP_BUNDLE" 2>/dev/null || true
+
+echo "✅ SwitchBar.app built and installed to /Applications successfully!"
