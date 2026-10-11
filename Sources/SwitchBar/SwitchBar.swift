@@ -765,11 +765,13 @@ struct SwitchRow: View {
                     Text(title)
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.95))
+                        .lineLimit(1)
 
                     if let subtitle = subtitle {
                         Text(subtitle)
                             .font(.system(size: 9.5))
                             .foregroundColor(Color.white.opacity(0.48))
+                            .lineLimit(1)
                     }
                 }
 
@@ -779,7 +781,7 @@ struct SwitchRow: View {
                 ModernToggle(isOn: $isOn, theme: theme)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, subtitle == nil ? 4.5 : 3.5)
+            .padding(.vertical, subtitle == nil ? 3.5 : 2.5)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(hover.isHovered ? (theme == .obsidianCyber ? Color.white.opacity(0.06) : Color.white.opacity(0.08)) : Color.clear)
@@ -943,21 +945,23 @@ struct PopoverContentView: View {
                         switches.setShowHiddenFiles(val)
                     }
                 }
-                .padding(.horizontal, 6)
-                .padding(.top, 6)
+                .padding(.horizontal, 8)
+                .padding(.top, 10)
 
                 Spacer(minLength: 4)
 
                 // Ultra-thin subtle divider line
                 Divider()
                     .background(Color.white.opacity(switches.selectedTheme == .visionSpatial ? 0.12 : 0.08))
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 3)
+                    .padding(.bottom, 2)
 
                 // Ultra-compact minimal footer
                 HStack(spacing: 6) {
                     Text("SwitchBar")
-                        .font(.system(size: 9.5, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.28))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(Color.white.opacity(0.35))
 
                     Spacer()
 
@@ -971,11 +975,11 @@ struct PopoverContentView: View {
                         NSApplication.shared.terminate(nil)
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             }
         }
-        .frame(width: 236, height: 292)
+        .frame(width: 260, height: 335)
         .preferredColorScheme(.dark)
         .onAppear {
             switches.refreshAll()
@@ -1441,7 +1445,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         // Native Translucent Popover
         let pop = NSPopover()
-        pop.contentSize = NSSize(width: 236, height: 292)
+        pop.contentSize = NSSize(width: 260, height: 335)
         pop.behavior = .transient
         pop.animates = false
         pop.appearance = NSAppearance(named: .vibrantDark)
