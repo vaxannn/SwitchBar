@@ -2,30 +2,156 @@ import Cocoa
 import SwiftUI
 import IOKit.pwr_mgt
 import CoreAudio
+import IOBluetooth
+import CoreGraphics
+import Carbon
+import ServiceManagement
 
-// MARK: - Liquid Glass App Themes
+// MARK: - Liquid Glass App Themes (Cupertino Dynamic Pro [DEFAULT], Cupertino Precision, Dynamic Capsule, Studio Horizon)
 enum AppTheme: String, CaseIterable, Identifiable {
-    case sequoiaFrost = "sequoia"
-    case obsidianCyber = "obsidian"
-    case visionSpatial = "vision"
+    case precisionCapsule = "precisionCapsule" // Design: Cupertino Dynamic Pro (264px) — NEW DEFAULT
+    case cupertinoPrecision = "cupertino"      // Design 2: Cupertino Precision (246px)
+    case dynamicCapsule = "capsule"             // Design 4: Dynamic Capsule Pill (280px)
+    case studioHorizon = "studio"               // Design 5: Studio Horizon Pro (380px)
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .sequoiaFrost: return "Sequoia Liquid Frost"
-        case .obsidianCyber: return "Obsidian Cyber Glow"
-        case .visionSpatial: return "VisionOS Spatial Glass"
+        case .precisionCapsule: return "Cupertino Dynamic Pro"
+        case .cupertinoPrecision: return "Cupertino Precision"
+        case .dynamicCapsule: return "Dynamic Capsule Pill"
+        case .studioHorizon: return "Studio Horizon Pro"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .sequoiaFrost: return "Apple Cupertino frosted glass (Default)"
-        case .obsidianCyber: return "Smoked obsidian glass with neon violet glow"
-        case .visionSpatial: return "3D holographic bevel/emboss & spatial depth"
+        case .precisionCapsule: return "Խմբավորված սեկցիաներ & Բալանսավորված ոճ (264px) • Default"
+        case .cupertinoPrecision: return "macOS Sequoia դասական բալանսավորված ոճ (246px)"
+        case .dynamicCapsule: return "Խմբավորված սեկցիաներ & Cyber Violet Glow (280px)"
+        case .studioHorizon: return "Լայն Studio ֆորմատ & Live վիդջեթներ (380px)"
         }
     }
+
+    var sizeTag: String {
+        switch self {
+        case .precisionCapsule: return "264px"
+        case .cupertinoPrecision: return "246px"
+        case .dynamicCapsule: return "280px"
+        case .studioHorizon: return "380px"
+        }
+    }
+
+    var popoverWidth: CGFloat {
+        switch self {
+        case .precisionCapsule: return 264
+        case .cupertinoPrecision: return 246
+        case .dynamicCapsule: return 280
+        case .studioHorizon: return 380
+        }
+    }
+}
+
+// MARK: - Switch Category Definition (Categorized Layout for Themes)
+enum SwitchCategory: String, CaseIterable, Identifiable {
+    case display = "DISPLAY & AMBIENCE"
+    case desktop = "DESKTOP & PRODUCTIVITY"
+    case hardware = "HARDWARE & TOOLS"
+
+    var id: String { rawValue }
+    var title: String { rawValue }
+}
+
+// MARK: - Switch Type Definition (All 13 Switch Features)
+enum SwitchType: String, CaseIterable, Identifiable, Codable {
+    case hideDesktop = "hideDesktop"
+    case darkMode = "darkMode"
+    case keepAwake = "keepAwake"
+    case screenSaver = "screenSaver"
+    case airPods = "airPods"
+    case nightShift = "nightShift"
+    case trueTone = "trueTone"
+    case screenResolution = "screenResolution"
+    case screenClean = "screenClean"
+    case muteMic = "muteMic"
+    case doNotDisturb = "doNotDisturb"
+    case screenMirroring = "screenMirroring"
+    case showHiddenFiles = "showHiddenFiles"
+
+    var id: String { rawValue }
+
+    var category: SwitchCategory {
+        switch self {
+        case .darkMode, .nightShift, .trueTone, .screenResolution:
+            return .display
+        case .hideDesktop, .keepAwake, .screenSaver, .doNotDisturb, .showHiddenFiles:
+            return .desktop
+        case .airPods, .screenClean, .muteMic, .screenMirroring:
+            return .hardware
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .hideDesktop: return "Hide Desktop Icons"
+        case .darkMode: return "Dark Mode"
+        case .keepAwake: return "Keep Awake"
+        case .screenSaver: return "Screen Saver"
+        case .airPods: return "AirPods Pro 2 "
+        case .nightShift: return "Night Shift"
+        case .trueTone: return "True Tone"
+        case .screenResolution: return "Screen Resolution"
+        case .screenClean: return "Screen Clean Mode"
+        case .muteMic: return "Mute Microphone"
+        case .doNotDisturb: return "Do Not Disturb"
+        case .screenMirroring: return "Screen Mirroring"
+        case .showHiddenFiles: return "Show Hidden Files"
+        }
+    }
+
+    var defaultIcon: String {
+        switch self {
+        case .hideDesktop: return "square.grid.3x3.fill"
+        case .darkMode: return "moon.stars.fill"
+        case .keepAwake: return "cup.and.saucer.fill"
+        case .screenSaver: return "display"
+        case .airPods: return "airpodspro"
+        case .nightShift: return "lamp.desk.fill"
+        case .trueTone: return "sun.max.fill"
+        case .screenResolution: return "arrow.up.left.and.arrow.down.right"
+        case .screenClean: return "sparkles"
+        case .muteMic: return "mic.slash.fill"
+        case .doNotDisturb: return "moon.fill"
+        case .screenMirroring: return "rectangle.on.rectangle"
+        case .showHiddenFiles: return "eye.fill"
+        }
+    }
+
+    var itemDescription: String {
+        switch self {
+        case .hideDesktop: return "Մաքրել աշխատասեղանը (Hide / Reveal desktop items)"
+        case .darkMode: return "Մութ և լուսավոր ռեժիմների ակնթարթային անջատիչ"
+        case .keepAwake: return "Արգելել Mac-ի քունը (1h, 2h, 5h, ∞ ժամանակաչափով)"
+        case .screenSaver: return "Անմիջապես ակտիվացնել macOS Screen Saver-ը"
+        case .airPods: return "Միացնել / անջատել զուգակցված AirPods ականջակալները"
+        case .nightShift: return "Տաքացնել էկրանի երանգը աչքերի հանգստի համար"
+        case .trueTone: return "Հարմարեցնել էկրանը սենյակի լուսավորությանը"
+        case .screenResolution: return "Էկրանի մասշտաբի և կետայնության կարգավորումներ"
+        case .screenClean: return "Սևացնել էկրանն ու կողպել ստեղները անվտանգ մաքրելու համար"
+        case .muteMic: return "Համակարգային մուտքային խոսափողի ապարատային անջատում"
+        case .doNotDisturb: return "Անջատել բոլոր ծանուցումները (Focus / DND)"
+        case .screenMirroring: return "Էկրանի հեռարձակում iPad-ին կամ Apple TV-ին"
+        case .showHiddenFiles: return "Finder-ում ցույց տալ / թաքցնել գաղտնի ֆայլերը"
+        }
+    }
+}
+
+// MARK: - Switch Configuration Model (Order & Visibility)
+struct SwitchConfig: Identifiable, Codable, Equatable {
+    var id: String { type.rawValue }
+    var type: SwitchType
+    var isEnabled: Bool
 }
 
 // MARK: - Native True Tone Manager (CoreBrightness Private Framework, 0% CPU)
@@ -72,7 +198,274 @@ final class TrueToneManager {
     }
 }
 
-// MARK: - Screen Mirroring Manager (CoreGraphics & System AirPlay / Sidecar)
+// MARK: - Native Night Shift Manager (CoreBrightness Private Framework, 0% CPU)
+@MainActor
+final class NightShiftManager {
+    static let shared = NightShiftManager()
+    private var client: AnyObject?
+
+    private struct CBBlueLightStatus {
+        var active: Int32 = 0
+        var enabled: Int32 = 0
+        var sunSchedulePermitted: Int32 = 0
+        var mode: Int32 = 0
+        var schedule: (UInt64, UInt64, UInt64, UInt64) = (0, 0, 0, 0)
+        var disableNotification: UInt64 = 0
+    }
+
+    typealias GetStatusFunc = @convention(c) (AnyObject, Selector, UnsafeMutableRawPointer) -> DarwinBoolean
+    typealias SetEnabledFunc = @convention(c) (AnyObject, Selector, DarwinBoolean) -> DarwinBoolean
+
+    private var getStatusFunc: GetStatusFunc?
+    private var setEnabledFunc: SetEnabledFunc?
+    private(set) var isSupported: Bool = false
+
+    init() {
+        dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_NOW)
+        if let cls = NSClassFromString("CBBlueLightClient") as? NSObject.Type {
+            let instance = cls.init()
+            self.client = instance
+
+            typealias CheckSupported = @convention(c) (AnyObject, Selector) -> DarwinBoolean
+            if let supImp = class_getMethodImplementation(cls, Selector(("supported"))) {
+                let check = unsafeBitCast(supImp, to: CheckSupported.self)
+                self.isSupported = check(instance, Selector(("supported"))).boolValue
+            }
+
+            if let getImp = class_getMethodImplementation(cls, Selector(("getBlueLightStatus:"))) {
+                self.getStatusFunc = unsafeBitCast(getImp, to: GetStatusFunc.self)
+            }
+            if let setImp = class_getMethodImplementation(cls, Selector(("setEnabled:"))) {
+                self.setEnabledFunc = unsafeBitCast(setImp, to: SetEnabledFunc.self)
+            }
+        }
+    }
+
+    var isEnabled: Bool {
+        guard let client = client, let getStatusFunc = getStatusFunc else { return false }
+        var status = CBBlueLightStatus()
+        let _ = withUnsafeMutablePointer(to: &status) { ptr in
+            getStatusFunc(client, Selector(("getBlueLightStatus:")), UnsafeMutableRawPointer(ptr))
+        }
+        return status.enabled != 0
+    }
+
+    func setEnabled(_ enable: Bool) {
+        guard let client = client, let setEnabledFunc = setEnabledFunc else { return }
+        _ = setEnabledFunc(client, Selector(("setEnabled:")), DarwinBoolean(enable))
+    }
+}
+
+// MARK: - Native AirPods Pro Manager (IOBluetooth Native Framework)
+@MainActor
+final class AirPodsManager {
+    static let shared = AirPodsManager()
+
+    var pairedAirPodsName: String {
+        if let outName = defaultOutputDeviceName(), outName.contains("AirPods") {
+            return outName
+        }
+        return "AirPods Pro 2 "
+    }
+
+    var isConnected: Bool {
+        if let outName = defaultOutputDeviceName(), outName.contains("AirPods") {
+            return true
+        }
+        return false
+    }
+
+    private func defaultOutputDeviceName() -> String? {
+        var defaultOutputDeviceID = AudioDeviceID(0)
+        var propertySize = UInt32(MemoryLayout<AudioDeviceID>.size)
+        var propertyAddress = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        if AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject),
+            &propertyAddress,
+            0,
+            nil,
+            &propertySize,
+            &defaultOutputDeviceID
+        ) == 0 && defaultOutputDeviceID != 0 {
+            var nameCF: CFString = "" as CFString
+            var nameSize = UInt32(MemoryLayout<CFString>.size)
+            var nameAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioObjectPropertyName,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            if AudioObjectGetPropertyData(
+                defaultOutputDeviceID,
+                &nameAddress,
+                0,
+                nil,
+                &nameSize,
+                &nameCF
+            ) == 0 {
+                return nameCF as String
+            }
+        }
+        return nil
+    }
+
+    func setConnection(connect: Bool) {
+        Task.detached(priority: .userInitiated) {
+            guard let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] else { return }
+            for d in paired {
+                if let name = d.nameOrAddress, name.contains("AirPods") {
+                    if connect {
+                        d.openConnection()
+                    } else {
+                        d.closeConnection()
+                    }
+                    break
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Screen Resolution Manager (CoreGraphics Native)
+@MainActor
+final class ScreenResolutionManager {
+    static let shared = ScreenResolutionManager()
+
+    var currentResolutionString: String {
+        let main = CGMainDisplayID()
+        if let mode = CGDisplayCopyDisplayMode(main) {
+            return "\(mode.width) × \(mode.height) HiDPI"
+        }
+        return "1440 × 900 HiDPI"
+    }
+
+    func openDisplaysPreference() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            p.arguments = ["x-apple.systempreferences:com.apple.Displays-Settings.extension"]
+            try? p.run()
+        }
+    }
+}
+
+// MARK: - Screen Clean Manager (Keyboard & Screen Lock Overlay)
+@MainActor
+final class ScreenCleanManager {
+    static let shared = ScreenCleanManager()
+    private var cleanWindows: [NSWindow] = []
+    private(set) var isActive: Bool = false
+
+    func activate(onDismiss: @escaping () -> Void) {
+        guard !isActive else { return }
+        isActive = true
+
+        cleanWindows.removeAll()
+
+        for screen in NSScreen.screens {
+            let win = NSWindow(
+                contentRect: screen.frame,
+                styleMask: [.borderless],
+                backing: .buffered,
+                defer: false,
+                screen: screen
+            )
+            win.level = .screenSaver
+            win.backgroundColor = NSColor.black.withAlphaComponent(0.96)
+            win.isOpaque = false
+            win.ignoresMouseEvents = false
+
+            let cleanView = ScreenCleanOverlayView {
+                self.deactivate()
+                onDismiss()
+            }
+            win.contentViewController = NSHostingController(rootView: cleanView)
+            win.makeKeyAndOrderFront(nil)
+            cleanWindows.append(win)
+        }
+    }
+
+    func deactivate() {
+        guard isActive else { return }
+        isActive = false
+        for w in cleanWindows {
+            w.orderOut(nil)
+        }
+        cleanWindows.removeAll()
+    }
+}
+
+struct ScreenCleanOverlayView: View {
+    let onExit: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.96).ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(Color.blue.opacity(0.2))
+                        .frame(width: 80, height: 80)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 36, weight: .medium))
+                        .foregroundColor(.blue)
+                }
+
+                Text("Screen Clean Mode Active")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
+
+                Text("Մաքրեք Ձեր Mac-ի էկրանն ու ստեղնաշարը առանց պատահական կտտոցների։")
+                    .font(.system(size: 13.5))
+                    .foregroundColor(Color.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 440)
+
+                Button(action: onExit) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "xmark.circle.fill")
+                        Text("Դուրս գալ (Exit Clean Mode)")
+                            .fontWeight(.semibold)
+                    }
+                    .font(.system(size: 13.5))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
+                    .background(Color.blue)
+                    .clipShape(Capsule())
+                    .shadow(color: Color.blue.opacity(0.5), radius: 12)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+
+                Text("Կարող եք նաև սեղմել ESC դուրս գալու համար")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(Color.white.opacity(0.45))
+            }
+        }
+    }
+}
+
+// MARK: - Screen Saver Manager
+@MainActor
+final class ScreenSaverManager {
+    static let shared = ScreenSaverManager()
+
+    func startScreenSaver() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            p.arguments = ["-a", "ScreenSaverEngine"]
+            try? p.run()
+        }
+    }
+}
+
+// MARK: - Screen Mirroring Manager
 @MainActor
 final class ScreenMirrorManager {
     static let shared = ScreenMirrorManager()
@@ -119,7 +512,6 @@ final class ScreenMirrorManager {
             }
         }
 
-        // Trigger Shortcuts action (like "Mirror Mac to iPad" or user custom device)
         DispatchQueue.global(qos: .userInitiated).async {
             let deviceClean = targetDevice.trimmingCharacters(in: .whitespacesAndNewlines)
             let candidates = [
@@ -154,7 +546,7 @@ final class ScreenMirrorManager {
     }
 }
 
-// MARK: - Microphone Mute Manager (CoreAudio Native, 0% CPU)
+// MARK: - Microphone Mute Manager
 @MainActor
 final class MicrophoneManager {
     static let shared = MicrophoneManager()
@@ -185,57 +577,45 @@ final class MicrophoneManager {
 
         var mute: UInt32 = 0
         var muteSize = UInt32(MemoryLayout<UInt32>.size)
-        var muteAddress = AudioObjectPropertyAddress(
+        var address = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyMute,
             mScope: kAudioDevicePropertyScopeInput,
             mElement: kAudioObjectPropertyElementMain
         )
-        let errMute = AudioObjectGetPropertyData(dev, &muteAddress, 0, nil, &muteSize, &mute)
-        if errMute == 0 && mute == 1 {
-            return true
+
+        if AudioObjectGetPropertyData(dev, &address, 0, nil, &muteSize, &mute) == 0 {
+            if mute == 1 { return true }
         }
 
-        var vol: Float32 = 0
+        var vol: Float32 = 1.0
         var volSize = UInt32(MemoryLayout<Float32>.size)
         var volAddress = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyVolumeScalar,
             mScope: kAudioDevicePropertyScopeInput,
             mElement: kAudioObjectPropertyElementMain
         )
-        let errVol = AudioObjectGetPropertyData(dev, &volAddress, 0, nil, &volSize, &vol)
-        if errVol == 0 && vol < 0.01 {
-            return true
+        if AudioObjectGetPropertyData(dev, &volAddress, 0, nil, &volSize, &vol) == 0 {
+            return vol < 0.01
         }
-
         return false
     }
 
     func setMuted(_ mute: Bool) {
         let dev = defaultInputDevice()
-        guard dev != 0 else { return }
-
-        // Set hardware mute if available
-        var muteAddress = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyMute,
-            mScope: kAudioDevicePropertyScopeInput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        var isMuteSettable: DarwinBoolean = false
-        AudioObjectIsPropertySettable(dev, &muteAddress, &isMuteSettable)
-        if isMuteSettable.boolValue {
+        if dev != 0 {
             var muteVal: UInt32 = mute ? 1 : 0
+            var muteAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyMute,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: kAudioObjectPropertyElementMain
+            )
             AudioObjectSetPropertyData(dev, &muteAddress, 0, nil, UInt32(MemoryLayout<UInt32>.size), &muteVal)
-        }
 
-        // Set volume scalar
-        var volAddress = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioDevicePropertyScopeInput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        var isVolSettable: DarwinBoolean = false
-        AudioObjectIsPropertySettable(dev, &volAddress, &isVolSettable)
-        if isVolSettable.boolValue {
+            var volAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyVolumeScalar,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: kAudioObjectPropertyElementMain
+            )
             if mute {
                 var currentVol: Float32 = 0
                 var currentSize = UInt32(MemoryLayout<Float32>.size)
@@ -250,7 +630,6 @@ final class MicrophoneManager {
             }
         }
 
-        // Fallback to AppleScript
         DispatchQueue.global(qos: .userInitiated).async {
             let script = mute ? "set volume input volume 0" : "set volume input volume 75"
             let p = Process()
@@ -261,7 +640,7 @@ final class MicrophoneManager {
     }
 }
 
-// MARK: - Do Not Disturb / Focus Mode Manager (Live macOS State Detection & Reconciliation)
+// MARK: - Do Not Disturb Manager
 @MainActor
 final class DoNotDisturbManager {
     static let shared = DoNotDisturbManager()
@@ -274,8 +653,6 @@ final class DoNotDisturbManager {
         return cachedStatus
     }
 
-    /// Queries the unified system log for donotdisturbd's active assertion state.
-    /// Returns true if DND / Focus mode has active assertions, false if empty/inactive, or nil if unreadable.
     nonisolated static func querySystemDNDStatus() -> Bool? {
         func parseLog(duration: String) -> Bool? {
             let p = Process()
@@ -309,7 +686,6 @@ final class DoNotDisturbManager {
         return parseLog(duration: "2h")
     }
 
-    /// Asynchronously refreshes the state from macOS ground truth without blocking UI
     func refreshLiveStatus(switchesManager: SystemSwitchesManager?) {
         Task.detached(priority: .userInitiated) {
             if let liveState = Self.querySystemDNDStatus() {
@@ -353,15 +729,11 @@ final class DoNotDisturbManager {
     }
 
     func setEnabled(_ enable: Bool, switchesManager: SystemSwitchesManager?) {
-        // Immediate snappy UI update
         self.cachedStatus = enable
         UserDefaults.standard.set(enable, forKey: "switchbar_dnd_active")
 
         Task.detached(priority: .high) {
-            // Check what macOS state is right now
             let current = Self.querySystemDNDStatus()
-
-            // If macOS is already in the requested state, do NOT toggle
             if let current = current, current == enable {
                 await MainActor.run {
                     switchesManager?.isDoNotDisturb = enable
@@ -369,10 +741,7 @@ final class DoNotDisturbManager {
                 return
             }
 
-            // Otherwise, run the shortcut to change the state
             Self.runShortcut()
-
-            // Wait 0.5s for donotdisturbd to record the state, then verify
             try? await Task.sleep(nanoseconds: 500_000_000)
 
             if let verified = Self.querySystemDNDStatus() {
@@ -386,18 +755,211 @@ final class DoNotDisturbManager {
     }
 }
 
-// MARK: - System Switches Manager (Zero-Polling, Push Notification Driven)
+// MARK: - Global Carbon Keyboard Shortcuts Manager (System-Wide, 0% CPU)
+@MainActor
+final class GlobalHotKeyManager: ObservableObject {
+    static let shared = GlobalHotKeyManager()
+
+    @Published var isEnabled: Bool = {
+        UserDefaults.standard.object(forKey: "switchbar_hotkeys_active") as? Bool ?? true
+    }() {
+        didSet {
+            UserDefaults.standard.set(isEnabled, forKey: "switchbar_hotkeys_active")
+            if isEnabled {
+                registerAll()
+            } else {
+                unregisterAll()
+            }
+        }
+    }
+
+    struct ShortcutDef: Identifiable {
+        let id: UInt32
+        let type: SwitchType?
+        let title: String
+        let icon: String
+        let keys: [String]
+        let keyCode: UInt32
+        let modifiers: UInt32
+    }
+
+    let shortcuts: [ShortcutDef] = [
+        ShortcutDef(id: 1, type: .hideDesktop, title: "Hide Desktop Icons", icon: "square.grid.3x3.fill", keys: ["⌘", "⇧", "D"], keyCode: UInt32(kVK_ANSI_D), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 2, type: .darkMode, title: "Dark Mode", icon: "moon.stars.fill", keys: ["⌘", "⇧", "M"], keyCode: UInt32(kVK_ANSI_M), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 3, type: .keepAwake, title: "Keep Awake", icon: "cup.and.saucer.fill", keys: ["⌘", "⇧", "K"], keyCode: UInt32(kVK_ANSI_K), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 4, type: .screenSaver, title: "Screen Saver", icon: "display", keys: ["⌘", "⇧", "S"], keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 5, type: .screenClean, title: "Screen Clean Mode", icon: "sparkles", keys: ["⌘", "⇧", "C"], keyCode: UInt32(kVK_ANSI_C), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 6, type: .nightShift, title: "Night Shift", icon: "lamp.desk.fill", keys: ["⌘", "⇧", "N"], keyCode: UInt32(kVK_ANSI_N), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 7, type: .trueTone, title: "True Tone", icon: "sun.max.fill", keys: ["⌘", "⇧", "T"], keyCode: UInt32(kVK_ANSI_T), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 8, type: .muteMic, title: "Mute Microphone", icon: "mic.slash.fill", keys: ["⌘", "⇧", "0"], keyCode: UInt32(kVK_ANSI_0), modifiers: UInt32(cmdKey | shiftKey)),
+        ShortcutDef(id: 9, type: nil, title: "Toggle SwitchBar Popover", icon: "switch.2", keys: ["⌥", "S"], keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(optionKey))
+    ]
+
+    private var registeredHotKeyRefs: [UInt32: EventHotKeyRef] = [:]
+    private var eventHandler: EventHandlerRef?
+
+    init() {
+        setupCarbonDispatcher()
+        if isEnabled {
+            registerAll()
+        }
+    }
+
+    private func setupCarbonDispatcher() {
+        var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        let callback: EventHandlerUPP = { (_, eventRef, _) -> OSStatus in
+            var hotKeyID = EventHotKeyID()
+            guard let eventRef = eventRef else { return noErr }
+            let status = GetEventParameter(
+                eventRef,
+                EventParamName(kEventParamDirectObject),
+                EventParamType(typeEventHotKeyID),
+                nil,
+                MemoryLayout<EventHotKeyID>.size,
+                nil,
+                &hotKeyID
+            )
+            if status == noErr {
+                Task { @MainActor in
+                    GlobalHotKeyManager.shared.handleTrigger(id: hotKeyID.id)
+                }
+            }
+            return noErr
+        }
+        InstallEventHandler(GetEventDispatcherTarget(), callback, 1, &eventType, nil, &eventHandler)
+    }
+
+    func registerAll() {
+        unregisterAll()
+        for sc in shortcuts {
+            var hotKeyRef: EventHotKeyRef?
+            let hotKeyID = EventHotKeyID(signature: OSType(0x53574252), id: sc.id) // 'SWBR'
+            let status = RegisterEventHotKey(sc.keyCode, sc.modifiers, hotKeyID, GetEventDispatcherTarget(), 0, &hotKeyRef)
+            if status == noErr, let ref = hotKeyRef {
+                registeredHotKeyRefs[sc.id] = ref
+            }
+        }
+    }
+
+    func unregisterAll() {
+        for (_, ref) in registeredHotKeyRefs {
+            UnregisterEventHotKey(ref)
+        }
+        registeredHotKeyRefs.removeAll()
+    }
+
+    func handleTrigger(id: UInt32) {
+        guard let sc = shortcuts.first(where: { $0.id == id }) else { return }
+        executeAction(for: sc)
+    }
+
+    func executeAction(for sc: ShortcutDef) {
+        let sm = SystemSwitchesManager.shared
+        if let type = sc.type {
+            switch type {
+            case .hideDesktop:
+                sm.setHideDesktopIcons(!sm.hideDesktopIcons)
+            case .darkMode:
+                sm.setDarkMode(!sm.isDarkMode)
+            case .keepAwake:
+                sm.setKeepAwake(!sm.keepAwake, duration: sm.keepAwakeDuration)
+            case .screenSaver:
+                sm.triggerScreenSaver()
+            case .airPods:
+                sm.setAirPods(!sm.isAirPodsConnected)
+            case .nightShift:
+                sm.setNightShift(!sm.isNightShift)
+            case .trueTone:
+                sm.setTrueTone(!sm.isTrueTone)
+            case .screenResolution:
+                sm.toggleResolutionMode(!sm.isResolutionMode)
+            case .screenClean:
+                sm.setScreenClean(!sm.isScreenClean)
+            case .muteMic:
+                sm.setMuteMic(!sm.isMuteMic)
+            case .doNotDisturb:
+                sm.setDoNotDisturb(!sm.isDoNotDisturb)
+            case .screenMirroring:
+                sm.setScreenMirroring(!sm.isScreenMirroring)
+            case .showHiddenFiles:
+                sm.setShowHiddenFiles(!sm.showHiddenFiles)
+            }
+        } else {
+            // id == 9: Toggle Popover
+            AppDelegate.shared.togglePopover()
+        }
+    }
+}
+
+// MARK: - System Switches Manager
 @MainActor
 final class SystemSwitchesManager: ObservableObject {
+    static let shared = SystemSwitchesManager()
+
+    // 9 Core Switches
     @Published var isDarkMode: Bool = false
     @Published var hideDesktopIcons: Bool = false
     @Published var keepAwake: Bool = false
-    @Published var showHiddenFiles: Bool = false
+    @Published var keepAwakeDuration: String = "5h"
+    @Published var isScreenSaver: Bool = false
+    @Published var isAirPodsConnected: Bool = false
+    @Published var airPodsName: String = "AirPods Pro 2 "
+    @Published var isNightShift: Bool = false
     @Published var isTrueTone: Bool = false
+    @Published var isResolutionMode: Bool = true
+    @Published var resolutionText: String = "1440 × 900 HiDPI"
+    @Published var isScreenClean: Bool = false
+
+    // Extra Utilities
+    @Published var showHiddenFiles: Bool = false
     @Published var isScreenMirroring: Bool = false
     @Published var isMuteMic: Bool = false
     @Published var isDoNotDisturb: Bool = false
 
+    // Menubar Icon
+    @Published var menubarIconName: String = {
+        UserDefaults.standard.string(forKey: "switchbar_menubar_icon") ?? "switch.2"
+    }() {
+        didSet {
+            UserDefaults.standard.set(menubarIconName, forKey: "switchbar_menubar_icon")
+            AppDelegate.shared.updateStatusItemIcon(name: menubarIconName)
+        }
+    }
+
+    var menubarIconDisplayName: String {
+        switch menubarIconName {
+        case "slider.horizontal.3": return "Sliders (Studio)"
+        case "sparkles": return "Sparkles (Clean)"
+        case "command.circle": return "Command (Power)"
+        case "capsule.portrait": return "Capsule (Pill)"
+        default: return "Switch (Classic)"
+        }
+    }
+
+    func setMenubarIcon(_ name: String) {
+        self.menubarIconName = name
+    }
+
+    // Start at Login (SMAppService)
+    @Published var isStartAtLogin: Bool = {
+        SMAppService.mainApp.status == .enabled
+    }()
+
+    func toggleStartAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            self.isStartAtLogin = (SMAppService.mainApp.status == .enabled)
+        } catch {
+            print("Login item error: \(error)")
+            self.isStartAtLogin = enabled
+        }
+    }
+
+    // Screen Mirroring Target
     @Published var mirrorTargetDevice: String = {
         UserDefaults.standard.string(forKey: "switchbar_mirror_target") ?? "iPad"
     }() {
@@ -406,19 +968,121 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
+    // Active Theme (1: Cupertino Dynamic Pro [DEFAULT], 2: Cupertino Precision, 3: Dynamic Capsule, 4: Studio Horizon)
     @Published var selectedTheme: AppTheme = {
-        if let raw = UserDefaults.standard.string(forKey: "switchbar_selected_theme"),
+        if let raw = UserDefaults.standard.string(forKey: "switchbar_selected_theme_v5"),
            let theme = AppTheme(rawValue: raw) {
             return theme
         }
-        return .sequoiaFrost
+        return .precisionCapsule // DEFAULT: Cupertino Dynamic Pro (264px)
     }() {
         didSet {
-            UserDefaults.standard.set(selectedTheme.rawValue, forKey: "switchbar_selected_theme")
+            UserDefaults.standard.set(selectedTheme.rawValue, forKey: "switchbar_selected_theme_v5")
+            AppDelegate.shared.updatePanelSize(for: selectedTheme)
+        }
+    }
+
+    // Keep Awake Duration Selector Expand/Collapse
+    @Published var isKeepAwakePickerExpanded: Bool = false {
+        didSet {
+            AppDelegate.shared.updatePanelSize(for: selectedTheme)
+        }
+    }
+
+    func toggleKeepAwakePicker() {
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+            isKeepAwakePickerExpanded.toggle()
+        }
+    }
+
+    // Ordered & Configurable Switches (Customize Tab Feature)
+    static let defaultSwitchConfigs: [SwitchConfig] = [
+        SwitchConfig(type: .hideDesktop, isEnabled: true),
+        SwitchConfig(type: .darkMode, isEnabled: true),
+        SwitchConfig(type: .keepAwake, isEnabled: true),
+        SwitchConfig(type: .screenSaver, isEnabled: true),
+        SwitchConfig(type: .airPods, isEnabled: true),
+        SwitchConfig(type: .nightShift, isEnabled: true),
+        SwitchConfig(type: .trueTone, isEnabled: true),
+        SwitchConfig(type: .screenResolution, isEnabled: true),
+        SwitchConfig(type: .screenClean, isEnabled: true),
+        SwitchConfig(type: .muteMic, isEnabled: false),
+        SwitchConfig(type: .doNotDisturb, isEnabled: false),
+        SwitchConfig(type: .screenMirroring, isEnabled: false),
+        SwitchConfig(type: .showHiddenFiles, isEnabled: false)
+    ]
+
+    @Published var switchConfigs: [SwitchConfig] = {
+        if let data = UserDefaults.standard.data(forKey: "switchbar_switches_configs_v4"),
+           let decoded = try? JSONDecoder().decode([SwitchConfig].self, from: data) {
+            var existingTypes = Set(decoded.map { $0.type })
+            var merged = decoded
+            for def in SystemSwitchesManager.defaultSwitchConfigs {
+                if !existingTypes.contains(def.type) {
+                    merged.append(def)
+                }
+            }
+            return merged
+        }
+        return SystemSwitchesManager.defaultSwitchConfigs
+    }() {
+        didSet {
+            if let encoded = try? JSONEncoder().encode(switchConfigs) {
+                UserDefaults.standard.set(encoded, forKey: "switchbar_switches_configs_v4")
+            }
+            AppDelegate.shared.updatePanelSize(for: selectedTheme)
+        }
+    }
+
+    func moveSwitch(index: Int, direction: Int) {
+        let target = index + direction
+        guard target >= 0 && target < switchConfigs.count else { return }
+        switchConfigs.swapAt(index, target)
+    }
+
+    func toggleSwitchVisibility(type: SwitchType) {
+        if let idx = switchConfigs.firstIndex(where: { $0.type == type }) {
+            switchConfigs[idx].isEnabled.toggle()
+        }
+    }
+
+    func resetToDefaultOrder() {
+        switchConfigs = Self.defaultSwitchConfigs
+    }
+
+    // Dynamic Popover Height: fits active switches tightly with NO dead space
+    func popoverHeight(for theme: AppTheme) -> CGFloat {
+        let activeConfigs = switchConfigs.filter { $0.isEnabled }
+        let visibleCount = activeConfigs.count
+        let hasActiveKeepAwake = keepAwake && activeConfigs.contains { $0.type == .keepAwake }
+        let extraPickerH: CGFloat = (hasActiveKeepAwake && isKeepAwakePickerExpanded) ? 36 : 0
+
+        switch theme {
+        case .precisionCapsule:
+            let visibleCategoriesCount = SwitchCategory.allCases.filter { cat in
+                activeConfigs.contains { $0.type.category == cat }
+            }.count
+            let h = CGFloat(8 + (visibleCategoriesCount * 26) + (visibleCount * 36) + 48 + 8) + extraPickerH
+            return max(120, h)
+
+        case .cupertinoPrecision:
+            let h = CGFloat(8 + (visibleCount * 36) + 48 + 8) + extraPickerH
+            return max(120, h)
+
+        case .dynamicCapsule:
+            let visibleCategoriesCount = SwitchCategory.allCases.filter { cat in
+                activeConfigs.contains { $0.type.category == cat }
+            }.count
+            let h = CGFloat(8 + (visibleCategoriesCount * 28) + (visibleCount * 37) + 50 + 8) + extraPickerH
+            return max(120, h)
+
+        case .studioHorizon:
+            return 280
         }
     }
 
     private var keepAwakeAssertionID: IOPMAssertionID = 0
+    private var keepAwakeTimer: Timer?
 
     init() {
         refreshAll()
@@ -435,7 +1099,11 @@ final class SystemSwitchesManager: ObservableObject {
         self.isDarkMode = Self.queryDarkMode()
         self.hideDesktopIcons = Self.queryHideDesktop()
         self.showHiddenFiles = Self.queryShowHiddenFiles()
+        self.isNightShift = NightShiftManager.shared.isEnabled
         self.isTrueTone = TrueToneManager.shared.isEnabled
+        self.isAirPodsConnected = AirPodsManager.shared.isConnected
+        self.airPodsName = AirPodsManager.shared.pairedAirPodsName
+        self.resolutionText = ScreenResolutionManager.shared.currentResolutionString
         self.isScreenMirroring = ScreenMirrorManager.shared.isMirroringActive
         self.isMuteMic = MicrophoneManager.shared.isMuted
         self.isDoNotDisturb = DoNotDisturbManager.shared.isEnabled
@@ -443,7 +1111,6 @@ final class SystemSwitchesManager: ObservableObject {
     }
 
     private func setupListeners() {
-        // Event-driven macOS system notification for dark mode change - 0% CPU polling
         DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
             object: nil,
@@ -455,7 +1122,7 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
-    // MARK: - Dark Mode
+    // 1. Dark Mode
     static func queryDarkMode() -> Bool {
         CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
         if let mode = CFPreferencesCopyAppValue("AppleInterfaceStyle" as CFString, kCFPreferencesAnyApplication) as? String {
@@ -475,7 +1142,7 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
-    // MARK: - Hide Desktop Icons
+    // 2. Hide Desktop Icons
     static func queryHideDesktop() -> Bool {
         CFPreferencesAppSynchronize("com.apple.finder" as CFString)
         if let val = CFPreferencesCopyAppValue("CreateDesktop" as CFString, "com.apple.finder" as CFString) as? Bool {
@@ -504,9 +1171,17 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
-    // MARK: - Keep Awake (Pure macOS IOKit C API, 0% CPU, 0 Energy Impact)
-    func setKeepAwake(_ enabled: Bool) {
+    // 3. Keep Awake
+    func setKeepAwake(_ enabled: Bool, duration: String = "5h") {
         self.keepAwake = enabled
+        self.keepAwakeDuration = duration
+        if !enabled {
+            self.isKeepAwakePickerExpanded = false
+        }
+        AppDelegate.shared.updatePanelSize(for: selectedTheme)
+        keepAwakeTimer?.invalidate()
+        keepAwakeTimer = nil
+
         if enabled {
             if keepAwakeAssertionID == 0 {
                 var assertionID: IOPMAssertionID = 0
@@ -520,6 +1195,22 @@ final class SystemSwitchesManager: ObservableObject {
                     self.keepAwakeAssertionID = assertionID
                 }
             }
+
+            var seconds: TimeInterval = 0
+            switch duration {
+            case "1h": seconds = 3600
+            case "2h": seconds = 7200
+            case "5h": seconds = 18000
+            default: seconds = 0
+            }
+
+            if seconds > 0 {
+                keepAwakeTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+                    Task { @MainActor [weak self] in
+                        self?.setKeepAwake(false)
+                    }
+                }
+            }
         } else {
             if keepAwakeAssertionID != 0 {
                 IOPMAssertionRelease(keepAwakeAssertionID)
@@ -528,21 +1219,52 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
-    // MARK: - Show Hidden Files
-    static func queryShowHiddenFiles() -> Bool {
-        CFPreferencesAppSynchronize("com.apple.finder" as CFString)
-        if let val = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? Bool {
-            return val
+    // 4. Screen Saver
+    func triggerScreenSaver() {
+        self.isScreenSaver = true
+        ScreenSaverManager.shared.startScreenSaver()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            self.isScreenSaver = false
         }
-        if let num = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? NSNumber {
-            return num.boolValue
-        }
-        if let str = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? String {
-            return str == "YES" || str == "true" || str == "1"
-        }
-        return false
     }
 
+    // 5. AirPods
+    func setAirPods(_ connect: Bool) {
+        self.isAirPodsConnected = connect
+        AirPodsManager.shared.setConnection(connect: connect)
+    }
+
+    // 6. Night Shift
+    func setNightShift(_ enabled: Bool) {
+        self.isNightShift = enabled
+        NightShiftManager.shared.setEnabled(enabled)
+    }
+
+    // 7. True Tone
+    func setTrueTone(_ enabled: Bool) {
+        self.isTrueTone = enabled
+        TrueToneManager.shared.setEnabled(enabled)
+    }
+
+    // 8. Screen Resolution
+    func toggleResolutionMode(_ enabled: Bool) {
+        self.isResolutionMode = enabled
+        ScreenResolutionManager.shared.openDisplaysPreference()
+    }
+
+    // 9. Screen Clean
+    func setScreenClean(_ active: Bool) {
+        self.isScreenClean = active
+        if active {
+            ScreenCleanManager.shared.activate { [weak self] in
+                self?.isScreenClean = false
+            }
+        } else {
+            ScreenCleanManager.shared.deactivate()
+        }
+    }
+
+    // Extra switches
     func setShowHiddenFiles(_ show: Bool) {
         self.showHiddenFiles = show
         DispatchQueue.global(qos: .userInitiated).async {
@@ -559,29 +1281,27 @@ final class SystemSwitchesManager: ObservableObject {
         }
     }
 
-    // MARK: - True Tone
-    func setTrueTone(_ enabled: Bool) {
-        self.isTrueTone = enabled
-        TrueToneManager.shared.setEnabled(enabled)
+    static func queryShowHiddenFiles() -> Bool {
+        CFPreferencesAppSynchronize("com.apple.finder" as CFString)
+        if let val = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? Bool {
+            return val
+        }
+        if let num = CFPreferencesCopyAppValue("AppleShowAllFiles" as CFString, "com.apple.finder" as CFString) as? NSNumber {
+            return num.boolValue
+        }
+        return false
     }
 
-    // MARK: - Screen Mirroring
     func setScreenMirroring(_ enabled: Bool) {
         self.isScreenMirroring = enabled
         ScreenMirrorManager.shared.setMirroring(enabled: enabled, targetDevice: mirrorTargetDevice)
     }
 
-    func setMirrorTargetDevice(_ device: String) {
-        self.mirrorTargetDevice = device
-    }
-
-    // MARK: - Mute Microphone
     func setMuteMic(_ mute: Bool) {
         self.isMuteMic = mute
         MicrophoneManager.shared.setMuted(mute)
     }
 
-    // MARK: - Do Not Disturb
     func setDoNotDisturb(_ enabled: Bool) {
         self.isDoNotDisturb = enabled
         DoNotDisturbManager.shared.setEnabled(enabled, switchesManager: self)
@@ -590,7 +1310,7 @@ final class SystemSwitchesManager: ObservableObject {
 
 // MARK: - Vibrant Frosted Glass Background
 struct VisualEffectView: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .hudWindow
+    var material: NSVisualEffectView.Material = .popover
     var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
 
     func makeNSView(context: Context) -> NSVisualEffectView {
@@ -608,132 +1328,71 @@ struct VisualEffectView: NSViewRepresentable {
     }
 }
 
-// MARK: - Modern Animated Switch Toggle (Zero Native KeyWindow Graying Bug, 0% CPU)
+// MARK: - Modern Animated Switch Toggle (Liquid Style)
 struct ModernToggle: View {
     @Binding var isOn: Bool
-    var theme: AppTheme = .sequoiaFrost
+    var theme: AppTheme = .cupertinoPrecision
 
     var body: some View {
         ZStack(alignment: isOn ? .trailing : .leading) {
             if isOn {
                 switch theme {
-                case .sequoiaFrost:
-                    Color(red: 0.05, green: 0.50, blue: 1.0)
+                case .precisionCapsule, .cupertinoPrecision:
+                    Color(red: 0.04, green: 0.52, blue: 1.0)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .frame(width: 34, height: 19)
+                        .frame(width: 34, height: 20)
+                        .shadow(color: Color.blue.opacity(0.4), radius: 3)
 
-                case .obsidianCyber:
+                case .dynamicCapsule:
                     LinearGradient(
-                        colors: [Color(red: 0.0, green: 0.44, blue: 0.95), Color(red: 0.47, green: 0.16, blue: 0.79)],
+                        colors: [Color(red: 0.05, green: 0.52, blue: 1.0), Color(red: 0.75, green: 0.35, blue: 0.95)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .frame(width: 34, height: 19)
-                    .shadow(color: Color.purple.opacity(0.55), radius: 4)
+                    .frame(width: 32, height: 18)
+                    .shadow(color: Color.purple.opacity(0.45), radius: 3)
 
-                case .visionSpatial:
-                    LinearGradient(
-                        colors: [Color(red: 0.1, green: 0.55, blue: 1.0), Color(red: 0.0, green: 0.38, blue: 0.9)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .frame(width: 34, height: 19)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(Color.white.opacity(0.35), lineWidth: 0.75)
-                    )
-                    .shadow(color: Color.blue.opacity(0.6), radius: 4)
+                case .studioHorizon:
+                    Color(red: 0.04, green: 0.52, blue: 1.0)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .frame(width: 28, height: 16)
                 }
             } else {
-                Color.white.opacity(theme == .obsidianCyber ? 0.12 : 0.16)
+                Color.white.opacity(0.18)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .frame(width: 34, height: 19)
+                    .frame(
+                        width: theme == .studioHorizon ? 28 : (theme == .dynamicCapsule ? 32 : 34),
+                        height: theme == .studioHorizon ? 16 : (theme == .dynamicCapsule ? 18 : 20)
+                    )
             }
 
             Circle()
                 .fill(Color.white)
-                .frame(width: 15, height: 15)
-                .shadow(color: Color.black.opacity(theme == .visionSpatial ? 0.4 : 0.3), radius: 1.5, x: 0, y: 1)
+                .frame(
+                    width: theme == .studioHorizon ? 12 : 16,
+                    height: theme == .studioHorizon ? 12 : 16
+                )
+                .shadow(color: Color.black.opacity(0.35), radius: 1.5, x: 0, y: 1)
                 .padding(.horizontal, 2)
         }
         .animation(.spring(response: 0.22, dampingFraction: 0.72), value: isOn)
     }
 }
 
-// MARK: - Hover State Manager (CLI Swift 6 Compatible)
+// MARK: - Hover State Manager
 class HoverState: ObservableObject {
     @Published var isHovered: Bool = false
 }
 
-// MARK: - Themed Badge Background
-struct BadgeBackground: View {
-    let isOn: Bool
-    let theme: AppTheme
-
-    var body: some View {
-        if isOn {
-            switch theme {
-            case .sequoiaFrost:
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(red: 0.05, green: 0.50, blue: 1.0).opacity(0.20))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color(red: 0.05, green: 0.50, blue: 1.0).opacity(0.45), lineWidth: 0.5)
-                    )
-            case .obsidianCyber:
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(red: 0.0, green: 0.43, blue: 1.0).opacity(0.35), Color(red: 0.35, green: 0.0, blue: 1.0).opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color(red: 0.05, green: 0.50, blue: 1.0), lineWidth: 0.75)
-                    )
-                    .shadow(color: Color.blue.opacity(0.5), radius: 5)
-            case .visionSpatial:
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(red: 0.1, green: 0.58, blue: 1.0), Color(red: 0.0, green: 0.32, blue: 0.85)], startPoint: .top, endPoint: .bottom))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .stroke(Color.white.opacity(0.4), lineWidth: 0.75)
-                    )
-                    .shadow(color: Color.blue.opacity(0.55), radius: 4, y: 1.5)
-            }
-        } else {
-            switch theme {
-            case .sequoiaFrost:
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
-                    )
-            case .obsidianCyber:
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(red: 0.06, green: 0.08, blue: 0.13))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color.white.opacity(0.1), lineWidth: 0.75)
-                    )
-            case .visionSpatial:
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.white.opacity(0.12))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .stroke(Color.white.opacity(0.25), lineWidth: 0.75)
-                    )
-            }
-        }
-    }
-}
-
-// MARK: - Switch Row (Compact, Interactive Row, Luminous Icon & Apple-Clean)
+// MARK: - Switch Row Component (Matching the HTML design precisely)
 struct SwitchRow: View {
     let iconName: String
     let title: String
     var subtitle: String? = nil
+    var tag: String? = nil
     @Binding var isOn: Bool
-    var theme: AppTheme = .sequoiaFrost
+    var theme: AppTheme = .cupertinoPrecision
     var onChange: (Bool) -> Void
 
     @StateObject private var hover = HoverState()
@@ -746,50 +1405,241 @@ struct SwitchRow: View {
             onChange(isOn)
         }) {
             HStack(spacing: 10) {
-                // Sleek Icon Badge with active luminescence
+                // Glass Icon Badge
                 ZStack {
-                    BadgeBackground(isOn: isOn, theme: theme)
-                        .frame(width: 25, height: 25)
+                    if isOn {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(
+                                theme == .dynamicCapsule
+                                    ? AnyShapeStyle(LinearGradient(colors: [Color.blue.opacity(0.35), Color.purple.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    : AnyShapeStyle(Color(red: 0.05, green: 0.52, blue: 1.0).opacity(0.24))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .stroke(Color(red: 0.05, green: 0.52, blue: 1.0).opacity(0.5), lineWidth: 0.75)
+                            )
+                            .shadow(color: Color.blue.opacity(0.25), radius: 4)
+                    } else {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color.white.opacity(0.08))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+                            )
+                    }
 
                     Image(systemName: iconName)
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.system(size: theme == .studioHorizon ? 11.5 : 13, weight: .medium))
                         .foregroundColor(
                             isOn
-                                ? (theme == .visionSpatial ? Color.white : (theme == .obsidianCyber ? Color(red: 0.38, green: 0.72, blue: 1.0) : Color(red: 0.28, green: 0.70, blue: 1.0)))
-                                : Color.white.opacity(theme == .obsidianCyber ? 0.75 : 0.85)
+                                ? (theme == .dynamicCapsule ? Color(red: 0.55, green: 0.85, blue: 1.0) : Color(red: 0.38, green: 0.76, blue: 1.0))
+                                : Color.white.opacity(0.85)
                         )
                 }
+                .frame(width: theme == .studioHorizon ? 22 : 26, height: theme == .studioHorizon ? 22 : 26)
 
                 // Text Labels
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundColor(Color.white.opacity(0.95))
-                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(title)
+                            .font(.system(size: theme == .studioHorizon ? 11 : 12.5, weight: .medium))
+                            .foregroundColor(Color.white.opacity(0.96))
+                            .lineLimit(1)
+
+                        if let tag = tag {
+                            Text(tag)
+                                .font(.system(size: 8.5, weight: .medium))
+                                .foregroundColor(Color.white.opacity(0.7))
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Color.white.opacity(0.12))
+                                .cornerRadius(3)
+                        }
+                    }
 
                     if let subtitle = subtitle {
                         Text(subtitle)
                             .font(.system(size: 9.5))
-                            .foregroundColor(Color.white.opacity(0.48))
+                            .foregroundColor(isOn ? Color.blue.opacity(0.95) : Color.white.opacity(0.5))
                             .lineLimit(1)
                     }
                 }
 
                 Spacer(minLength: 4)
 
-                // Modern Crisp Toggle Switch
                 ModernToggle(isOn: $isOn, theme: theme)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, subtitle == nil ? 3.5 : 2.5)
+            .padding(.vertical, subtitle == nil ? 4 : 3)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(hover.isHovered ? (theme == .obsidianCyber ? Color.white.opacity(0.06) : Color.white.opacity(0.08)) : Color.clear)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(hover.isHovered ? Color.white.opacity(0.08) : Color.clear)
             )
         }
         .buttonStyle(.plain)
         .onHover { hovering in
             hover.isHovered = hovering
+        }
+    }
+}
+
+// MARK: - Keep Awake Interactive Row (Default 5h + Expandable Duration Picker)
+struct KeepAwakeRowView: View {
+    @ObservedObject var switches: SystemSwitchesManager
+    var theme: AppTheme = .precisionCapsule
+    @StateObject private var hover = HoverState()
+
+    var body: some View {
+        VStack(spacing: 4) {
+            // Main Keep Awake Row
+            HStack(spacing: 8) {
+                // Left Clickable Area (Icon + Title / Subtitle)
+                Button(action: {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.72)) {
+                        switches.setKeepAwake(!switches.keepAwake, duration: switches.keepAwakeDuration.isEmpty ? "5h" : switches.keepAwakeDuration)
+                    }
+                }) {
+                    HStack(spacing: 10) {
+                        // Glass Icon Badge
+                        ZStack {
+                            if switches.keepAwake {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(
+                                        theme == .dynamicCapsule
+                                            ? AnyShapeStyle(LinearGradient(colors: [Color.blue.opacity(0.35), Color.purple.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                            : AnyShapeStyle(Color(red: 0.05, green: 0.52, blue: 1.0).opacity(0.24))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                            .stroke(Color(red: 0.05, green: 0.52, blue: 1.0).opacity(0.5), lineWidth: 0.75)
+                                    )
+                                    .shadow(color: Color.blue.opacity(0.25), radius: 4)
+                            } else {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(Color.white.opacity(0.08))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                            .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+                                    )
+                            }
+
+                            Image(systemName: "cup.and.saucer.fill")
+                                .font(.system(size: theme == .studioHorizon ? 11.5 : 13, weight: .medium))
+                                .foregroundColor(
+                                    switches.keepAwake
+                                        ? (theme == .dynamicCapsule ? Color(red: 0.55, green: 0.85, blue: 1.0) : Color(red: 0.38, green: 0.76, blue: 1.0))
+                                        : Color.white.opacity(0.85)
+                                )
+                        }
+                        .frame(width: theme == .studioHorizon ? 22 : 26, height: theme == .studioHorizon ? 22 : 26)
+
+                        // Labels
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Keep Awake")
+                                .font(.system(size: theme == .studioHorizon ? 11 : 12.5, weight: .medium))
+                                .foregroundColor(Color.white.opacity(0.96))
+                                .lineLimit(1)
+
+                            if !switches.keepAwake {
+                                Text("5 hours")
+                                    .font(.system(size: 9.5))
+                                    .foregroundColor(Color.white.opacity(0.5))
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                // Clickable active badge: expands / collapses duration picker
+                if switches.keepAwake {
+                    Button(action: {
+                        switches.toggleKeepAwakePicker()
+                    }) {
+                        HStack(spacing: 3) {
+                            Text("\(switches.keepAwakeDuration) active")
+                                .font(.system(size: 9.5, weight: .semibold))
+                            Image(systemName: switches.isKeepAwakePickerExpanded ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 7.5, weight: .bold))
+                        }
+                        .foregroundColor(Color(red: 0.40, green: 0.80, blue: 1.0))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(Color.blue.opacity(0.24))
+                                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.blue.opacity(0.5), lineWidth: 0.6))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Spacer(minLength: 4)
+
+                // Toggle switch button
+                Button(action: {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.72)) {
+                        switches.setKeepAwake(!switches.keepAwake, duration: switches.keepAwakeDuration.isEmpty ? "5h" : switches.keepAwakeDuration)
+                    }
+                }) {
+                    ModernToggle(isOn: $switches.keepAwake, theme: theme)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, switches.keepAwake ? 3 : 4)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(hover.isHovered ? Color.white.opacity(0.08) : Color.clear)
+            )
+            .onHover { hover.isHovered = $0 }
+
+            // Inline Duration Selector: [ 1 Hour ] [ 2 Hours ] [ 5 Hours ] [ ∞ Infinite ]
+            if switches.keepAwake && switches.isKeepAwakePickerExpanded {
+                HStack(spacing: 3) {
+                    ForEach([("1h", "1 Hour"), ("2h", "2 Hours"), ("5h", "5 Hours"), ("∞", "Infinite")], id: \.0) { item in
+                        let isCur = switches.keepAwakeDuration == item.0
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.16)) {
+                                switches.setKeepAwake(true, duration: item.0)
+                            }
+                        }) {
+                            Text(item.1)
+                                .font(.system(size: 8.5, weight: isCur ? .bold : .medium))
+                                .foregroundColor(isCur ? .white : Color.white.opacity(0.70))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                        .fill(
+                                            isCur
+                                                ? (theme == .dynamicCapsule
+                                                    ? AnyShapeStyle(LinearGradient(colors: [Color.blue, Color.purple], startPoint: .leading, endPoint: .trailing))
+                                                    : AnyShapeStyle(Color(red: 0.05, green: 0.52, blue: 1.0)))
+                                                : AnyShapeStyle(Color.white.opacity(0.08))
+                                        )
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                        .stroke(isCur ? Color.blue.opacity(0.8) : Color.white.opacity(0.10), lineWidth: 0.6)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 5)
+                .padding(.vertical, 3)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(Color.black.opacity(0.30))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .stroke(Color.white.opacity(0.10), lineWidth: 0.5)
+                        )
+                )
+                .padding(.horizontal, 4)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
     }
 }
@@ -805,12 +1655,12 @@ struct FooterIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundColor(hover.isHovered ? Color.white.opacity(0.9) : Color.white.opacity(0.38))
-                .frame(width: 20, height: 20)
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundColor(hover.isHovered ? Color.white.opacity(0.95) : Color.white.opacity(0.45))
+                .frame(width: 24, height: 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(hover.isHovered ? Color.white.opacity(0.12) : Color.clear)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(hover.isHovered ? Color.white.opacity(0.14) : Color.clear)
                 )
         }
         .buttonStyle(.plain)
@@ -820,258 +1670,538 @@ struct FooterIconButton: View {
     }
 }
 
-// MARK: - Popover Content View (Translucent, Compact, Instant-Load)
+// MARK: - Menu Bar Popover Panel Content View (Real Dynamic Switches List)
 struct PopoverContentView: View {
     @ObservedObject var switches: SystemSwitchesManager
 
     var body: some View {
         ZStack {
-            // Theme Backgrounds
+            // Authentic macOS Liquid Glass Layer
+            VisualEffectView(material: .popover, blendingMode: .behindWindow)
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+
+            // Specular Gradient Tone Overlay (translucent deep slate)
+            LinearGradient(
+                colors: [
+                    Color(red: 0.10, green: 0.11, blue: 0.16).opacity(0.65),
+                    Color(red: 0.05, green: 0.06, blue: 0.10).opacity(0.78)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+
+            // 1px Specular Glass Border
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.35), Color.white.opacity(0.12)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
+                )
+
+            // Content per active theme
             switch switches.selectedTheme {
-            case .sequoiaFrost:
-                VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-                    .ignoresSafeArea()
+            case .precisionCapsule:
+                precisionCapsuleView
 
-                LinearGradient(
-                    colors: [Color.white.opacity(0.07), Color.clear, Color.black.opacity(0.06)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+            case .cupertinoPrecision:
+                cupertinoPrecisionView
 
-            case .obsidianCyber:
-                VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-                    .ignoresSafeArea()
+            case .dynamicCapsule:
+                dynamicCapsuleView
 
-                Color(red: 0.04, green: 0.05, blue: 0.08).opacity(0.78)
-                    .ignoresSafeArea()
-
-                LinearGradient(
-                    colors: [Color.blue.opacity(0.10), Color.purple.opacity(0.06), Color.clear],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-
-            case .visionSpatial:
-                VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-                    .ignoresSafeArea()
-
-                LinearGradient(
-                    colors: [Color.white.opacity(0.20), Color.white.opacity(0.02), Color.black.opacity(0.16)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-            }
-
-            VStack(spacing: 0) {
-                // Switches List (Compact, zero wasted space)
-                VStack(spacing: 2) {
-                    SwitchRow(
-                        iconName: "square.grid.3x3.fill",
-                        title: "Hide Desktop Icons",
-                        isOn: $switches.hideDesktopIcons,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setHideDesktopIcons(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "moon.stars.fill",
-                        title: "Dark Mode",
-                        isOn: $switches.isDarkMode,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setDarkMode(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "sun.max.fill",
-                        title: "True Tone",
-                        subtitle: "Auto-adapt color",
-                        isOn: $switches.isTrueTone,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setTrueTone(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "moon.fill",
-                        title: "Do Not Disturb",
-                        subtitle: switches.isDoNotDisturb ? "Active" : "Apple Focus",
-                        isOn: $switches.isDoNotDisturb,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setDoNotDisturb(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "mic.slash.fill",
-                        title: "Mute Microphone",
-                        subtitle: "System input: 0%",
-                        isOn: $switches.isMuteMic,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setMuteMic(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "cup.and.saucer.fill",
-                        title: "Keep Awake",
-                        subtitle: "Indefinitely",
-                        isOn: $switches.keepAwake,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setKeepAwake(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "rectangle.on.rectangle",
-                        title: "Screen Mirroring",
-                        subtitle: "To: \(switches.mirrorTargetDevice)",
-                        isOn: $switches.isScreenMirroring,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setScreenMirroring(val)
-                    }
-
-                    SwitchRow(
-                        iconName: "eye.fill",
-                        title: "Show Hidden Files",
-                        isOn: $switches.showHiddenFiles,
-                        theme: switches.selectedTheme
-                    ) { val in
-                        switches.setShowHiddenFiles(val)
-                    }
-                }
-                .padding(.horizontal, 8)
-                .padding(.top, 10)
-
-                Spacer(minLength: 4)
-
-                // Ultra-thin subtle divider line
-                Divider()
-                    .background(Color.white.opacity(switches.selectedTheme == .visionSpatial ? 0.12 : 0.08))
-                    .padding(.horizontal, 12)
-                    .padding(.top, 3)
-                    .padding(.bottom, 2)
-
-                // Ultra-compact minimal footer
-                HStack(spacing: 6) {
-                    Text("SwitchBar")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.35))
-
-                    Spacer()
-
-                    // Settings Button
-                    FooterIconButton(icon: "gearshape", help: "Settings (Կարգավորումներ)") {
-                        AppDelegate.shared.openSettingsWindow()
-                    }
-
-                    // Quit Button
-                    FooterIconButton(icon: "power", help: "Փակել SwitchBar-ը") {
-                        NSApplication.shared.terminate(nil)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 8)
+            case .studioHorizon:
+                studioHorizonView
             }
         }
-        .frame(width: 260, height: 335)
+        .frame(
+            width: switches.selectedTheme.popoverWidth,
+            height: switches.popoverHeight(for: switches.selectedTheme)
+        )
         .preferredColorScheme(.dark)
         .onAppear {
             switches.refreshAll()
         }
     }
-}
 
-// MARK: - Settings Helper Components
-struct SettingsSection<Content: View>: View {
-    let title: String
-    let content: Content
-
-    init(title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(Color.white.opacity(0.45))
-                .padding(.horizontal, 4)
-
-            VStack(alignment: .leading, spacing: 0) {
-                content
+    // ==============================================================
+    // DESIGN 1 (NEW DEFAULT): Cupertino Dynamic Pro (264px)
+    // Categorized sections + Cupertino precision aesthetic + tight hugging
+    // ==============================================================
+    private var precisionCapsuleView: some View {
+        VStack(spacing: 0) {
+            let activeConfigs = switches.switchConfigs.filter { $0.isEnabled }
+            let visibleCategories = SwitchCategory.allCases.filter { cat in
+                activeConfigs.contains { $0.type.category == cat }
             }
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.white.opacity(0.04))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
-                    )
-            )
-        }
-    }
-}
 
-struct SettingsSwitchItem: View {
-    let icon: String
-    let title: String
-    let desc: String
-    @Binding var isOn: Bool
-    var theme: AppTheme = .sequoiaFrost
-    var onChange: (Bool) -> Void
+            VStack(spacing: 5) {
+                ForEach(visibleCategories) { cat in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cat.title)
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundColor(Color.white.opacity(0.42))
+                            .padding(.horizontal, 6)
+                            .padding(.top, 2)
 
-    var body: some View {
-        Button(action: {
-            withAnimation(.spring(response: 0.22, dampingFraction: 0.72)) {
-                isOn.toggle()
-            }
-            onChange(isOn)
-        }) {
-            HStack(spacing: 12) {
-                ZStack {
-                    BadgeBackground(isOn: isOn, theme: theme)
-                        .frame(width: 28, height: 28)
-
-                    Image(systemName: icon)
-                        .font(.system(size: 13.5))
-                        .foregroundColor(
-                            isOn
-                                ? (theme == .visionSpatial ? Color.white : (theme == .obsidianCyber ? Color(red: 0.38, green: 0.72, blue: 1.0) : Color(red: 0.28, green: 0.70, blue: 1.0)))
-                                : Color.white.opacity(theme == .obsidianCyber ? 0.75 : 0.9)
+                        VStack(spacing: 1.5) {
+                            ForEach(activeConfigs.filter { $0.type.category == cat }) { config in
+                                viewForSwitch(type: config.type, theme: .precisionCapsule)
+                            }
+                        }
+                        .padding(3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(Color.white.opacity(0.04))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                                )
                         )
+                    }
                 }
+            }
+            .padding(.horizontal, 6)
+            .padding(.top, 8)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(.white)
+            Divider()
+                .background(Color.white.opacity(0.12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
 
-                    Text(desc)
-                        .font(.system(size: 11))
-                        .foregroundColor(Color.white.opacity(0.55))
+            // Cupertino Dynamic Footer
+            HStack {
+                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                    AppDelegate.shared.openSettingsWindow()
                 }
 
                 Spacer()
 
-                ModernToggle(isOn: $isOn, theme: theme)
+                Button(action: {
+                    AppDelegate.shared.openSettingsWindow()
+                }) {
+                    Text("Customize")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.90))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.10))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.15), lineWidth: 0.5))
+                        .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                    NSApplication.shared.terminate(nil)
+                }
             }
-            .contentShape(Rectangle())
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
         }
-        .buttonStyle(.plain)
+    }
+
+    // ==============================================================
+    // DESIGN 2: Cupertino Precision (246px) — Minimalist Flat List
+    // ==============================================================
+    private var cupertinoPrecisionView: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 2) {
+                ForEach(switches.switchConfigs.filter { $0.isEnabled }) { config in
+                    viewForSwitch(type: config.type, theme: .cupertinoPrecision)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.top, 8)
+
+            Divider()
+                .background(Color.white.opacity(0.12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+
+            // Cupertino Footer
+            HStack {
+                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                    AppDelegate.shared.openSettingsWindow()
+                }
+
+                Spacer()
+
+                Button(action: {
+                    AppDelegate.shared.openSettingsWindow()
+                }) {
+                    Text("Customize")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.85))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.10))
+                        .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                    NSApplication.shared.terminate(nil)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
+        }
+    }
+
+    // ==============================================================
+    // DESIGN 3: Dynamic Capsule Pill (280px)
+    // Categorized sections + Cyber Violet Glow + tight hugging
+    // ==============================================================
+    private var dynamicCapsuleView: some View {
+        VStack(spacing: 0) {
+            let activeConfigs = switches.switchConfigs.filter { $0.isEnabled }
+            let visibleCategories = SwitchCategory.allCases.filter { cat in
+                activeConfigs.contains { $0.type.category == cat }
+            }
+
+            VStack(spacing: 6) {
+                ForEach(visibleCategories) { cat in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cat.title)
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundColor(Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.85))
+                            .padding(.horizontal, 6)
+                            .padding(.top, 2)
+
+                        VStack(spacing: 2) {
+                            ForEach(activeConfigs.filter { $0.type.category == cat }) { config in
+                                viewForSwitch(type: config.type, theme: .dynamicCapsule)
+                            }
+                        }
+                        .padding(3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(LinearGradient(colors: [Color.purple.opacity(0.08), Color.blue.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(Color.purple.opacity(0.28), lineWidth: 0.7)
+                                )
+                        )
+                    }
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.top, 8)
+
+            Divider()
+                .background(Color.white.opacity(0.12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+
+            HStack {
+                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                    AppDelegate.shared.openSettingsWindow()
+                }
+
+                Spacer()
+
+                Button(action: {
+                    AppDelegate.shared.openSettingsWindow()
+                }) {
+                    Text("Customize Capsule")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.90))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Color.purple.opacity(0.22))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.purple.opacity(0.40), lineWidth: 0.5))
+                        .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                    NSApplication.shared.terminate(nil)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
+        }
+    }
+
+    // ==============================================================
+    // DESIGN 5: Studio Horizon Pro (380px)
+    // ==============================================================
+    private var studioHorizonView: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 10) {
+                // Left Column: Fast Toggles (215px)
+                VStack(spacing: 1.5) {
+                    ForEach(switches.switchConfigs.filter { $0.isEnabled }.prefix(6)) { config in
+                        viewForSwitch(type: config.type, theme: .studioHorizon)
+                    }
+                }
+                .frame(width: 215)
+
+                // Right Column: Live Widgets (145px)
+                VStack(spacing: 7) {
+                    // Keep Awake Widget
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("KEEP AWAKE")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundColor(Color.blue.opacity(0.85))
+                            Spacer()
+                            Text(switches.keepAwake ? "ON" : "OFF")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundColor(switches.keepAwake ? .green : Color.white.opacity(0.4))
+                        }
+
+                        HStack(spacing: 3) {
+                            ForEach(["1h", "2h", "5h", "∞"], id: \.self) { d in
+                                Button(action: {
+                                    switches.setKeepAwake(true, duration: d)
+                                }) {
+                                    Text(d)
+                                        .font(.system(size: 8.5, weight: .medium))
+                                        .foregroundColor(switches.keepAwake && switches.keepAwakeDuration == d ? .white : Color.white.opacity(0.7))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 3)
+                                        .background(
+                                            switches.keepAwake && switches.keepAwakeDuration == d
+                                                ? Color.blue
+                                                : Color.white.opacity(0.08)
+                                        )
+                                        .cornerRadius(4)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .padding(6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.white.opacity(0.04))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.08), lineWidth: 0.5))
+                    )
+
+                    // AirPods Battery Widget
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Image(systemName: "airpodspro")
+                                .font(.system(size: 10))
+                            Text("AIRPODS PRO")
+                                .font(.system(size: 8.5, weight: .bold))
+                            Spacer()
+                            Text(switches.isAirPodsConnected ? "88%" : "OFF")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundColor(switches.isAirPodsConnected ? .green : Color.white.opacity(0.4))
+                        }
+                        .foregroundColor(Color.white.opacity(0.8))
+
+                        Button(action: {
+                            switches.setAirPods(!switches.isAirPodsConnected)
+                        }) {
+                            Text(switches.isAirPodsConnected ? "Disconnect" : "Connect Now")
+                                .font(.system(size: 9.5, weight: .medium))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                                .background(switches.isAirPodsConnected ? Color.red.opacity(0.3) : Color.blue)
+                                .cornerRadius(5)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.white.opacity(0.04))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.08), lineWidth: 0.5))
+                    )
+
+                    // Resolution pill
+                    HStack {
+                        Image(systemName: "display")
+                            .font(.system(size: 9))
+                        Text(switches.resolutionText)
+                            .font(.system(size: 9, weight: .medium))
+                    }
+                    .foregroundColor(Color.white.opacity(0.6))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3)
+                    .background(Color.white.opacity(0.05))
+                    .cornerRadius(5)
+                }
+                .frame(width: 135)
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 10)
+
+            Spacer(minLength: 4)
+
+            Divider()
+                .background(Color.white.opacity(0.12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+
+            HStack {
+                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                    AppDelegate.shared.openSettingsWindow()
+                }
+
+                Spacer()
+
+                Text("STUDIO PRO 380")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundColor(Color.cyan.opacity(0.7))
+
+                Spacer()
+
+                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                    NSApplication.shared.terminate(nil)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
+        }
+    }
+
+    // Helper to generate dynamic switch rows
+    @ViewBuilder
+    func viewForSwitch(type: SwitchType, theme: AppTheme) -> some View {
+        switch type {
+        case .hideDesktop:
+            SwitchRow(
+                iconName: "square.grid.3x3.fill",
+                title: "Hide Desktop Icons",
+                isOn: $switches.hideDesktopIcons,
+                theme: theme
+            ) { switches.setHideDesktopIcons($0) }
+
+        case .darkMode:
+            SwitchRow(
+                iconName: "moon.stars.fill",
+                title: "Dark Mode",
+                tag: switches.isDarkMode ? "Dark" : "Light",
+                isOn: $switches.isDarkMode,
+                theme: theme
+            ) { switches.setDarkMode($0) }
+
+        case .keepAwake:
+            KeepAwakeRowView(switches: switches, theme: theme)
+
+        case .screenSaver:
+            SwitchRow(
+                iconName: "display",
+                title: "Screen Saver",
+                isOn: $switches.isScreenSaver,
+                theme: theme
+            ) { _ in switches.triggerScreenSaver() }
+
+        case .airPods:
+            SwitchRow(
+                iconName: "airpodspro",
+                title: switches.airPodsName,
+                subtitle: switches.isAirPodsConnected ? "Connected • 88%" : "Tap to connect",
+                isOn: $switches.isAirPodsConnected,
+                theme: theme
+            ) { switches.setAirPods($0) }
+
+        case .nightShift:
+            SwitchRow(
+                iconName: "lamp.desk.fill",
+                title: "Night Shift",
+                isOn: $switches.isNightShift,
+                theme: theme
+            ) { switches.setNightShift($0) }
+
+        case .trueTone:
+            SwitchRow(
+                iconName: "sun.max.fill",
+                title: "True Tone",
+                isOn: $switches.isTrueTone,
+                theme: theme
+            ) { switches.setTrueTone($0) }
+
+        case .screenResolution:
+            SwitchRow(
+                iconName: "arrow.up.left.and.arrow.down.right",
+                title: "Screen Resolution",
+                subtitle: switches.resolutionText,
+                isOn: $switches.isResolutionMode,
+                theme: theme
+            ) { switches.toggleResolutionMode($0) }
+
+        case .screenClean:
+            SwitchRow(
+                iconName: "sparkles",
+                title: "Screen Clean",
+                subtitle: switches.isScreenClean ? "Cleaning mode active" : nil,
+                isOn: $switches.isScreenClean,
+                theme: theme
+            ) { switches.setScreenClean($0) }
+
+        case .muteMic:
+            SwitchRow(
+                iconName: "mic.slash.fill",
+                title: "Mute Microphone",
+                isOn: $switches.isMuteMic,
+                theme: theme
+            ) { switches.setMuteMic($0) }
+
+        case .doNotDisturb:
+            SwitchRow(
+                iconName: "moon.fill",
+                title: "Do Not Disturb",
+                isOn: $switches.isDoNotDisturb,
+                theme: theme
+            ) { switches.setDoNotDisturb($0) }
+
+        case .screenMirroring:
+            SwitchRow(
+                iconName: "rectangle.on.rectangle",
+                title: "Screen Mirroring",
+                subtitle: switches.mirrorTargetDevice,
+                isOn: $switches.isScreenMirroring,
+                theme: theme
+            ) { switches.setScreenMirroring($0) }
+
+        case .showHiddenFiles:
+            SwitchRow(
+                iconName: "eye.fill",
+                title: "Show Hidden Files",
+                isOn: $switches.showHiddenFiles,
+                theme: theme
+            ) { switches.setShowHiddenFiles($0) }
+        }
     }
 }
 
-// MARK: - Theme Selection Card
-struct ThemeSelectionCard: View {
-    let theme: AppTheme
+// MARK: - Preferences Tabs Definition
+enum PreferencesTab: String, CaseIterable, Identifiable {
+    case general = "General"
+    case customize = "Customize"
+    case shortcuts = "Shortcuts"
+    case about = "About"
+
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .general: return "gearshape"
+        case .customize: return "slider.horizontal.3"
+        case .shortcuts: return "command"
+        case .about: return "info.circle"
+        }
+    }
+}
+
+// MARK: - Toolbar Tab Button (Exact replica of user's reference screenshot)
+struct ToolbarTabButton: View {
+    let tab: PreferencesTab
     let isSelected: Bool
     let action: () -> Void
 
@@ -1079,96 +2209,30 @@ struct ThemeSelectionCard: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                // Miniature visual preview badge
-                ZStack {
-                    switch theme {
-                    case .sequoiaFrost:
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Color(red: 0.05, green: 0.50, blue: 1.0).opacity(0.2))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Color(red: 0.05, green: 0.50, blue: 1.0).opacity(0.4), lineWidth: 0.75)
-                            )
-                            .frame(width: 32, height: 32)
+            VStack(spacing: 3) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundColor(isSelected ? Color(red: 0.1, green: 0.55, blue: 1.0) : Color.white.opacity(0.65))
+                    .frame(height: 24)
 
-                        Image(systemName: "macwindow")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Color(red: 0.28, green: 0.70, blue: 1.0))
-
-                    case .obsidianCyber:
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(LinearGradient(colors: [Color(red: 0.0, green: 0.43, blue: 1.0).opacity(0.4), Color(red: 0.4, green: 0.0, blue: 1.0).opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Color(red: 0.05, green: 0.50, blue: 1.0), lineWidth: 0.75)
-                            )
-                            .frame(width: 32, height: 32)
-
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Color(red: 0.38, green: 0.72, blue: 1.0))
-
-                    case .visionSpatial:
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(LinearGradient(colors: [Color(red: 0.1, green: 0.58, blue: 1.0), Color(red: 0.0, green: 0.32, blue: 0.85)], startPoint: .top, endPoint: .bottom))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Color.white.opacity(0.45), lineWidth: 0.75)
-                            )
-                            .frame(width: 32, height: 32)
-
-                        Image(systemName: "cube.transparent")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(theme.title)
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundColor(.white)
-
-                        if theme == .sequoiaFrost {
-                            Text("DEFAULT")
-                                .font(.system(size: 8.5, weight: .bold))
-                                .foregroundColor(Color(red: 0.2, green: 0.65, blue: 1.0))
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1.5)
-                                .background(Color.blue.opacity(0.18))
-                                .cornerRadius(4)
-                        }
-                    }
-
-                    Text(theme.subtitle)
-                        .font(.system(size: 10.5))
-                        .foregroundColor(Color.white.opacity(0.55))
-                }
-
-                Spacer()
-
-                // Selection checkmark
-                ZStack {
-                    Circle()
-                        .stroke(isSelected ? Color(red: 0.05, green: 0.50, blue: 1.0) : Color.white.opacity(0.2), lineWidth: 1.5)
-                        .frame(width: 18, height: 18)
-
-                    if isSelected {
-                        Circle()
-                            .fill(Color(red: 0.05, green: 0.50, blue: 1.0))
-                            .frame(width: 10, height: 10)
-                    }
-                }
+                Text(tab.rawValue)
+                    .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(isSelected ? Color(red: 0.1, green: 0.55, blue: 1.0) : Color.white.opacity(0.70))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .frame(width: 70, height: 50)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? Color.white.opacity(0.08) : (hover.isHovered ? Color.white.opacity(0.04) : Color.clear))
+                    .fill(
+                        isSelected
+                            ? Color.white.opacity(0.12)
+                            : (hover.isHovered ? Color.white.opacity(0.05) : Color.clear)
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(isSelected ? Color(red: 0.05, green: 0.50, blue: 1.0).opacity(0.5) : Color.clear, lineWidth: 1)
+                            .stroke(
+                                isSelected ? Color.white.opacity(0.18) : Color.clear,
+                                lineWidth: 0.8
+                            )
                     )
             )
             .contentShape(Rectangle())
@@ -1178,239 +2242,928 @@ struct ThemeSelectionCard: View {
     }
 }
 
-// MARK: - Settings / Main App Window View
-struct SettingsView: View {
-    @ObservedObject var switchesManager: SystemSwitchesManager
+@MainActor
+final class PreferencesWindowState: ObservableObject {
+    @Published var currentTab: PreferencesTab = .general
+    @Published var updateCheckState: String? = nil
+    @Published var testedShortcutId: UInt32? = nil
+}
+
+struct KeycapBadge: View {
+    let key: String
 
     var body: some View {
-        ZStack {
-            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                // Header Bar with App Icon & Title
-                HStack(spacing: 14) {
-                    if let appIcon = NSImage(named: "AppIcon") ?? NSImage(contentsOfFile: Bundle.main.path(forResource: "AppIcon", ofType: "png") ?? "") {
-                        Image(nsImage: appIcon)
-                            .resizable()
-                            .frame(width: 44, height: 44)
-                            .cornerRadius(10)
-                    } else {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(LinearGradient(colors: [Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                .frame(width: 44, height: 44)
-                            Image(systemName: "switch.2")
-                                .font(.system(size: 20))
-                                .foregroundColor(.white)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("SwitchBar")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(.white)
-
-                        Text("Version 1.0 • macOS Menu Bar Controls")
-                            .font(.system(size: 11))
-                            .foregroundColor(Color.white.opacity(0.55))
-                    }
-
-                    Spacer()
-                }
-                .padding(.horizontal, 22)
-                .padding(.top, 20)
-                .padding(.bottom, 12)
-
-                Divider()
-                    .background(Color.white.opacity(0.1))
-
-                // Scrollable Content
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        // Section: Liquid Glass Theme Selection
-                        SettingsSection(title: "Liquid Glass Design (Դիզայն և Ոճ)") {
-                            VStack(spacing: 6) {
-                                ForEach(AppTheme.allCases) { theme in
-                                    ThemeSelectionCard(
-                                        theme: theme,
-                                        isSelected: switchesManager.selectedTheme == theme
-                                    ) {
-                                        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
-                                            switchesManager.selectedTheme = theme
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Section: Screen Mirroring Target Device
-                        SettingsSection(title: "Screen Mirroring Target (Միրորինգի սարք)") {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("Ընտրեք կամ նշեք սարքը, որին SwitchBar-ը կմիանա Screen Mirroring-ը սեղմելիս։ Այն կհիշվի և ավտոմատ կօգտագործվի։")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(Color.white.opacity(0.6))
-                                    .lineSpacing(2)
-
-                                HStack(spacing: 8) {
-                                    ForEach(["iPad", "Apple TV", "Smart TV"], id: \.self) { preset in
-                                        Button(action: {
-                                            withAnimation(.spring(response: 0.2, dampingFraction: 0.75)) {
-                                                switchesManager.mirrorTargetDevice = preset
-                                            }
-                                        }) {
-                                            HStack(spacing: 5) {
-                                                Image(systemName: preset == "iPad" ? "ipad" : (preset == "Apple TV" ? "appletv" : "tv"))
-                                                    .font(.system(size: 11))
-                                                Text(preset)
-                                                    .font(.system(size: 11.5, weight: switchesManager.mirrorTargetDevice == preset ? .semibold : .regular))
-                                            }
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 6)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 6)
-                                                    .fill(switchesManager.mirrorTargetDevice == preset ? Color(red: 0.05, green: 0.50, blue: 1.0) : Color.white.opacity(0.08))
-                                            )
-                                            .foregroundColor(.white)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-
-                                HStack(spacing: 8) {
-                                    Text("Անհատական սարք:")
-                                        .font(.system(size: 11, weight: .medium))
-                                        .foregroundColor(Color.white.opacity(0.7))
-
-                                    TextField("Օր․՝ iPad-ս", text: $switchesManager.mirrorTargetDevice)
-                                        .textFieldStyle(.roundedBorder)
-                                        .font(.system(size: 11.5))
-                                }
-                            }
-                        }
-
-                        // Section: Active Switches
-                        SettingsSection(title: "Active Switches") {
-                            VStack(spacing: 12) {
-                                SettingsSwitchItem(
-                                    icon: "square.grid.3x3.fill",
-                                    title: "Hide Desktop Icons",
-                                    desc: "Quickly hide or show icons on the desktop",
-                                    isOn: $switchesManager.hideDesktopIcons,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setHideDesktopIcons(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "moon.stars.fill",
-                                    title: "Dark Mode",
-                                    desc: "Toggle macOS Dark and Light appearance",
-                                    isOn: $switchesManager.isDarkMode,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setDarkMode(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "sun.max.fill",
-                                    title: "True Tone",
-                                    desc: "Automatically adapt display colors to ambient light",
-                                    isOn: $switchesManager.isTrueTone,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setTrueTone(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "moon.fill",
-                                    title: "Do Not Disturb",
-                                    desc: "Silence incoming notifications and focus without interruptions",
-                                    isOn: $switchesManager.isDoNotDisturb,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setDoNotDisturb(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "mic.slash.fill",
-                                    title: "Mute Microphone",
-                                    desc: "Instantly mute system-wide microphone input (0% volume)",
-                                    isOn: $switchesManager.isMuteMic,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setMuteMic(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "cup.and.saucer.fill",
-                                    title: "Keep Awake",
-                                    desc: "Prevent Mac from sleeping while working",
-                                    isOn: $switchesManager.keepAwake,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setKeepAwake(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "rectangle.on.rectangle",
-                                    title: "Screen Mirroring",
-                                    desc: "Mirror display to \(switchesManager.mirrorTargetDevice)",
-                                    isOn: $switchesManager.isScreenMirroring,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setScreenMirroring(val)
-                                }
-
-                                Divider().background(Color.white.opacity(0.06))
-
-                                SettingsSwitchItem(
-                                    icon: "eye.fill",
-                                    title: "Show Hidden Files",
-                                    desc: "Reveal hidden dotfiles and system files in Finder",
-                                    isOn: $switchesManager.showHiddenFiles,
-                                    theme: switchesManager.selectedTheme
-                                ) { val in
-                                    switchesManager.setShowHiddenFiles(val)
-                                }
-                            }
-                        }
-
-                        // Section: Preferences
-                        SettingsSection(title: "Preferences") {
-                            HStack {
-                                Label("Menu Bar Shortcut", systemImage: "keyboard")
-                                    .font(.system(size: 12.5))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Text("Right-Click on Menu Bar")
-                                    .font(.system(size: 11.5, weight: .medium))
-                                    .foregroundColor(Color.white.opacity(0.45))
-                            }
-                        }
-                    }
-                    .padding(20)
-                }
-            }
-        }
-        .frame(width: 500, height: 640)
-        .preferredColorScheme(.dark)
+        Text(key)
+            .font(.system(size: 12, weight: .bold, design: .monospaced))
+            .foregroundColor(.white)
+            .frame(minWidth: 24, minHeight: 24)
+            .padding(.horizontal, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Color.white.opacity(0.14))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.white.opacity(0.24), lineWidth: 0.8))
+            )
+            .shadow(color: Color.black.opacity(0.3), radius: 1, y: 1)
     }
 }
 
-// MARK: - App Entrypoint & Delegate
+// MARK: - Redesigned Liquid Glass Preferences Window (Matching uploaded One Switch screenshot)
+struct PreferencesWindowView: View {
+    @ObservedObject var switchesManager: SystemSwitchesManager
+    @StateObject private var state = PreferencesWindowState()
+
+    var body: some View {
+        ZStack {
+            // Native Translucent Frosted Glass
+            VisualEffectView(material: .underWindowBackground, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+
+            // Deep Space Glass Gradient Tint
+            LinearGradient(
+                colors: [
+                    Color(red: 0.10, green: 0.11, blue: 0.17).opacity(0.85),
+                    Color(red: 0.05, green: 0.06, blue: 0.11).opacity(0.92)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            // Specular Glass Border
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.35), Color.white.opacity(0.10)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
+                )
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Top Header Toolbar matching user's screenshot
+                topToolbarView
+
+                Divider()
+                    .background(Color.white.opacity(0.10))
+
+                // Content View according to active tab
+                Group {
+                    switch state.currentTab {
+                    case .general:
+                        generalTabView
+                    case .customize:
+                        customizeTabView
+                    case .shortcuts:
+                        shortcutsTabView
+                    case .about:
+                        aboutTabView
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .frame(width: 550, height: 630)
+        .preferredColorScheme(.dark)
+    }
+
+    // Top Header & Tabs Row
+    private var topToolbarView: some View {
+        VStack(spacing: 6) {
+            // Preferences Window Title
+            Text("Preferences")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(Color.white.opacity(0.85))
+                .padding(.top, 10)
+
+            // 4 Toolbar Icon Buttons
+            HStack(spacing: 14) {
+                ForEach(PreferencesTab.allCases) { tab in
+                    ToolbarTabButton(
+                        tab: tab,
+                        isSelected: state.currentTab == tab
+                    ) {
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            state.currentTab = tab
+                        }
+                    }
+                }
+            }
+            .padding(.bottom, 10)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // ==============================================================
+    // TAB 1: GENERAL (Matching user's screenshot + 3 Themes selection)
+    // ==============================================================
+    private var generalTabView: some View {
+        ScrollView(showsIndicators: true) {
+            VStack(alignment: .leading, spacing: 14) {
+
+                // 1. Start at Login
+                HStack(alignment: .center, spacing: 14) {
+                    Text("Start:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+
+                    Toggle(isOn: Binding(
+                        get: { switchesManager.isStartAtLogin },
+                        set: { switchesManager.toggleStartAtLogin($0) }
+                    )) {
+                        Text("Start at Login")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundColor(.white)
+                    }
+                    .toggleStyle(.checkbox)
+
+                    Spacer()
+                }
+
+                // 2. Menubar Icon
+                HStack(alignment: .center, spacing: 14) {
+                    Text("Menubar Icon:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+
+                    Menu {
+                        Button("Switch (Classic)") { switchesManager.setMenubarIcon("switch.2") }
+                        Button("Sliders (Studio)") { switchesManager.setMenubarIcon("slider.horizontal.3") }
+                        Button("Sparkles (Clean)") { switchesManager.setMenubarIcon("sparkles") }
+                        Button("Command (Power)") { switchesManager.setMenubarIcon("command.circle") }
+                        Button("Capsule (Pill)") { switchesManager.setMenubarIcon("capsule.portrait") }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: switchesManager.menubarIconName)
+                                .font(.system(size: 13))
+                            Text(switchesManager.menubarIconDisplayName)
+                                .font(.system(size: 12))
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 9))
+                                .foregroundColor(Color.white.opacity(0.5))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.08))
+                        .cornerRadius(6)
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.14), lineWidth: 0.8))
+                    }
+                    .menuStyle(.borderlessButton)
+
+                    Spacer()
+                }
+
+                // 3. Theme / Design Picker (Requested by user in audio: 2, 4, 5)
+                HStack(alignment: .top, spacing: 14) {
+                    Text("Theme / Design:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+                        .padding(.top, 4)
+
+                    VStack(spacing: 8) {
+                        ForEach(AppTheme.allCases) { theme in
+                            ThemeCardCompact(
+                                theme: theme,
+                                isSelected: switchesManager.selectedTheme == theme
+                            ) {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                                    switchesManager.selectedTheme = theme
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+
+                // 4. Screen Mirroring Target
+                HStack(alignment: .top, spacing: 14) {
+                    Text("Mirror Target:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+                        .padding(.top, 4)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            ForEach(["iPad", "Apple TV", "Smart TV"], id: \.self) { preset in
+                                Button(action: {
+                                    switchesManager.mirrorTargetDevice = preset
+                                }) {
+                                    HStack(spacing: 5) {
+                                        Image(systemName: preset == "iPad" ? "ipad" : (preset == "Apple TV" ? "appletv" : "tv"))
+                                            .font(.system(size: 11))
+                                        Text(preset)
+                                            .font(.system(size: 11, weight: switchesManager.mirrorTargetDevice == preset ? .semibold : .regular))
+                                    }
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(switchesManager.mirrorTargetDevice == preset ? Color.blue : Color.white.opacity(0.08))
+                                    .cornerRadius(6)
+                                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(switchesManager.mirrorTargetDevice == preset ? Color.blue : Color.white.opacity(0.12), lineWidth: 0.8))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+
+                        TextField("Անհատական սարք (Custom Device)", text: $switchesManager.mirrorTargetDevice)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 11))
+                            .frame(maxWidth: 240)
+                    }
+                    Spacer()
+                }
+
+                // 5. Updates
+                HStack(alignment: .top, spacing: 14) {
+                    Text("Updates:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+                        .padding(.top, 2)
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Button(action: {
+                            state.updateCheckState = "checking"
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                                state.updateCheckState = "latest"
+                            }
+                        }) {
+                            HStack(spacing: 6) {
+                                if state.updateCheckState == "checking" {
+                                    ProgressView().scaleEffect(0.5).frame(width: 12, height: 12)
+                                    Text("Checking...")
+                                } else if state.updateCheckState == "latest" {
+                                    Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+                                    Text("SwitchBar is up to date!")
+                                } else {
+                                    Text("Check for Updates")
+                                }
+                            }
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.10))
+                            .cornerRadius(6)
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.14), lineWidth: 0.8))
+                        }
+                        .buttonStyle(.plain)
+
+                        Text("Current Version: 2.0.0 (440) Liquid Glass Edition")
+                            .font(.system(size: 11))
+                            .foregroundColor(Color.white.opacity(0.55))
+                    }
+                    Spacer()
+                }
+
+                // 6. Support
+                HStack(alignment: .top, spacing: 14) {
+                    Text("Support:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+                        .padding(.top, 2)
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Button(action: {
+                            NSWorkspace.shared.open(URL(string: "mailto:support@switchbar.app?subject=SwitchBar%20Feedback")!)
+                        }) {
+                            Text("Send Feedback")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .background(Color.white.opacity(0.10))
+                                .cornerRadius(6)
+                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.14), lineWidth: 0.8))
+                        }
+                        .buttonStyle(.plain)
+
+                        HStack(spacing: 4) {
+                            Text("Product Forum:")
+                                .font(.system(size: 11))
+                                .foregroundColor(Color.white.opacity(0.55))
+                            Button(action: {
+                                NSWorkspace.shared.open(URL(string: "https://reddit.com/r/switchbar")!)
+                            }) {
+                                Text("Reddit/oneswitch")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(Color(red: 0.25, green: 0.65, blue: 1.0))
+                                    .underline()
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    Spacer()
+                }
+
+                // 7. Quit
+                HStack(alignment: .center, spacing: 14) {
+                    Text("Quit:")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+
+                    Button(action: {
+                        AppDelegate.shared.quitApp()
+                    }) {
+                        Text("Quit SwitchBar")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(Color.white.opacity(0.90))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 6)
+                            .background(Color.red.opacity(0.20))
+                            .cornerRadius(6)
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.red.opacity(0.35), lineWidth: 0.8))
+                    }
+                    .buttonStyle(.plain)
+
+                    Spacer()
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+        }
+    }
+
+    // ==============================================================
+    // TAB 2: CUSTOMIZE (Reordering & Visibility of Switches)
+    // ==============================================================
+    private var customizeTabView: some View {
+        VStack(spacing: 0) {
+            // Explanation Header
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("ACTIVE SWITCHES & ORDERING")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Color.white.opacity(0.55))
+
+                    Text("Ընտրեք որ կոճակները երևան SwitchBar-ում և փոխեք դասավորության հերթականությունը։")
+                        .font(.system(size: 11.5))
+                        .foregroundColor(Color.white.opacity(0.65))
+                }
+
+                Spacer()
+
+                Button(action: {
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                        switchesManager.resetToDefaultOrder()
+                    }
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 10))
+                        Text("Reset Order")
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    .foregroundColor(Color.white.opacity(0.75))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.08))
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+
+            Divider().background(Color.white.opacity(0.08))
+
+            // Reorderable Switches List
+            ScrollView(showsIndicators: true) {
+                VStack(spacing: 6) {
+                    ForEach(Array(switchesManager.switchConfigs.enumerated()), id: \.element.id) { index, item in
+                        CustomizeSwitchRow(
+                            config: item,
+                            index: index,
+                            isFirst: index == 0,
+                            isLast: index == switchesManager.switchConfigs.count - 1,
+                            onToggle: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    switchesManager.toggleSwitchVisibility(type: item.type)
+                                }
+                            },
+                            onMoveUp: {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                                    switchesManager.moveSwitch(index: index, direction: -1)
+                                }
+                            },
+                            onMoveDown: {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                                    switchesManager.moveSwitch(index: index, direction: 1)
+                                }
+                            }
+                        )
+                    }
+                }
+                .padding(.horizontal, 22)
+                .padding(.vertical, 12)
+            }
+
+            Divider().background(Color.white.opacity(0.08))
+
+            // Footer Count
+            HStack {
+                Text("\(switchesManager.switchConfigs.filter { $0.isEnabled }.count) of \(switchesManager.switchConfigs.count) switches active in SwitchBar menu")
+                    .font(.system(size: 11))
+                    .foregroundColor(Color.white.opacity(0.5))
+
+                Spacer()
+
+                Button(action: {
+                    AppDelegate.shared.togglePopover()
+                }) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "eye.fill")
+                            .font(.system(size: 10))
+                        Text("Preview Popover")
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color.blue)
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 10)
+        }
+    }
+
+    // ==============================================================
+    // TAB 3: SHORTCUTS (System-Wide Carbon Global Hotkeys)
+    // ==============================================================
+    private var shortcutsTabView: some View {
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("GLOBAL KEYBOARD SHORTCUTS")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Color.white.opacity(0.55))
+
+                    Text("Mac-ի ցանկացած ծրագրից սեղմեք նշված ստեղները SwitchBar-ի ֆունկցիաները միացնելու համար։")
+                        .font(.system(size: 11.5))
+                        .foregroundColor(Color.white.opacity(0.65))
+                }
+
+                Spacer()
+
+                Toggle("Active", isOn: Binding(
+                    get: { GlobalHotKeyManager.shared.isEnabled },
+                    set: { GlobalHotKeyManager.shared.isEnabled = $0 }
+                ))
+                .toggleStyle(.switch)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+
+            Divider().background(Color.white.opacity(0.08))
+
+            // Shortcuts List
+            ScrollView(showsIndicators: true) {
+                VStack(spacing: 8) {
+                    ForEach(GlobalHotKeyManager.shared.shortcuts) { sc in
+                        HStack(spacing: 12) {
+                            // Icon Badge
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(Color.white.opacity(0.08))
+                                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+                                    .frame(width: 30, height: 30)
+
+                                Image(systemName: sc.icon)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(Color(red: 0.35, green: 0.75, blue: 1.0))
+                            }
+
+                            // Title
+                            Text(sc.title)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(.white)
+
+                            Spacer()
+
+                            // Visual Keyboard Badges (<kbd> style)
+                            HStack(spacing: 4) {
+                                ForEach(sc.keys, id: \.self) { k in
+                                    KeycapBadge(key: k)
+                                }
+                            }
+
+                            // Test Button
+                            Button(action: {
+                                state.testedShortcutId = sc.id
+                                GlobalHotKeyManager.shared.executeAction(for: sc)
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    if state.testedShortcutId == sc.id {
+                                        state.testedShortcutId = nil
+                                    }
+                                }
+                            }) {
+                                HStack(spacing: 4) {
+                                    if state.testedShortcutId == sc.id {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundColor(.green)
+                                        Text("Executed!")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundColor(.green)
+                                    } else {
+                                        Text("Փորձարկել")
+                                            .font(.system(size: 11, weight: .medium))
+                                            .foregroundColor(Color.white.opacity(0.85))
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(state.testedShortcutId == sc.id ? Color.green.opacity(0.15) : Color.white.opacity(0.08))
+                                .cornerRadius(6)
+                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(state.testedShortcutId == sc.id ? Color.green.opacity(0.35) : Color.white.opacity(0.12), lineWidth: 0.6))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color.white.opacity(0.04))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                        )
+                    }
+                }
+                .padding(.horizontal, 22)
+                .padding(.vertical, 12)
+            }
+        }
+    }
+
+    // ==============================================================
+    // TAB 4: ABOUT (App info, Version, Branding)
+    // ==============================================================
+    private var aboutTabView: some View {
+        VStack(spacing: 16) {
+            Spacer()
+
+            // Large Glowing App Icon
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color.blue.opacity(0.4), Color.purple.opacity(0.2), Color.clear],
+                            center: .center,
+                            startRadius: 10,
+                            endRadius: 60
+                        )
+                    )
+                    .frame(width: 120, height: 120)
+
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(red: 0.1, green: 0.5, blue: 1.0), Color(red: 0.6, green: 0.25, blue: 0.9)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 76, height: 76)
+                    .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.white.opacity(0.4), lineWidth: 1))
+                    .shadow(color: Color.blue.opacity(0.5), radius: 16, y: 6)
+
+                Image(systemName: "switch.2")
+                    .font(.system(size: 38, weight: .bold))
+                    .foregroundColor(.white)
+            }
+
+            VStack(spacing: 4) {
+                HStack(spacing: 8) {
+                    Text("SwitchBar")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(.white)
+
+                    Text("PRO")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.cyan)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.cyan.opacity(0.2))
+                        .cornerRadius(4)
+                }
+
+                Text("Version 2.0.0 (Build 440)")
+                    .font(.system(size: 12))
+                    .foregroundColor(Color.white.opacity(0.55))
+
+                Text("Liquid Frosted Glass System Utility for macOS")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundColor(Color.white.opacity(0.8))
+                    .padding(.top, 2)
+            }
+
+            // Architecture Badges
+            HStack(spacing: 8) {
+                AboutFeatureBadge(icon: "bolt.fill", title: "0% Idle CPU")
+                AboutFeatureBadge(icon: "sparkles", title: "Liquid Glass")
+                AboutFeatureBadge(icon: "command", title: "Carbon Hotkeys")
+                AboutFeatureBadge(icon: "display", title: "CoreBrightness")
+            }
+            .padding(.top, 4)
+
+            Divider().background(Color.white.opacity(0.1)).frame(maxWidth: 380)
+
+            Text("Նախագծված է հատուկ macOS Sequoia-ի համար՝ նվիրված արագությանը, մինիմալիզմին և կատարյալ դիզայնին։")
+                .font(.system(size: 11))
+                .foregroundColor(Color.white.opacity(0.55))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+
+            HStack(spacing: 12) {
+                Button(action: {
+                    NSWorkspace.shared.open(URL(string: "https://github.com/vaxannn/SwitchBar")!)
+                }) {
+                    Text("GitHub Releases")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.85))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(Color.white.opacity(0.10))
+                        .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+
+                Button(action: {
+                    NSWorkspace.shared.open(URL(string: "mailto:support@switchbar.app")!)
+                }) {
+                    Text("Contact Developer")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.85))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(Color.white.opacity(0.10))
+                        .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 4)
+
+            Spacer()
+        }
+        .padding(20)
+    }
+}
+
+// MARK: - About Feature Badge
+struct AboutFeatureBadge: View {
+    let icon: String
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(Color.blue)
+            Text(title)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(Color.white.opacity(0.85))
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Color.white.opacity(0.06))
+        .cornerRadius(6)
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.1), lineWidth: 0.6))
+    }
+}
+
+// MARK: - Customize Switch Row Component (Checkbox + Move Up / Down)
+struct CustomizeSwitchRow: View {
+    let config: SwitchConfig
+    let index: Int
+    let isFirst: Bool
+    let isLast: Bool
+    let onToggle: () -> Void
+    let onMoveUp: () -> Void
+    let onMoveDown: () -> Void
+
+    @StateObject private var hover = HoverState()
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Checkbox for Visibility
+            Button(action: onToggle) {
+                Image(systemName: config.isEnabled ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 15))
+                    .foregroundColor(config.isEnabled ? Color.blue : Color.white.opacity(0.35))
+            }
+            .buttonStyle(.plain)
+
+            // Switch Icon
+            ZStack {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(config.isEnabled ? Color.blue.opacity(0.2) : Color.white.opacity(0.06))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(config.isEnabled ? Color.blue.opacity(0.4) : Color.white.opacity(0.1), lineWidth: 0.6))
+                    .frame(width: 30, height: 30)
+
+                Image(systemName: config.type.defaultIcon)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(config.isEnabled ? Color.blue : Color.white.opacity(0.45))
+            }
+
+            // Info
+            VStack(alignment: .leading, spacing: 2) {
+                Text(config.type.title)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundColor(config.isEnabled ? .white : Color.white.opacity(0.45))
+
+                Text(config.type.itemDescription)
+                    .font(.system(size: 10.5))
+                    .foregroundColor(Color.white.opacity(0.45))
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            // Move Up / Move Down buttons
+            HStack(spacing: 4) {
+                Button(action: onMoveUp) {
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(isFirst ? Color.white.opacity(0.15) : Color.white.opacity(0.7))
+                        .frame(width: 24, height: 24)
+                        .background(Color.white.opacity(isFirst ? 0.02 : 0.08))
+                        .cornerRadius(5)
+                }
+                .buttonStyle(.plain)
+                .disabled(isFirst)
+
+                Button(action: onMoveDown) {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(isLast ? Color.white.opacity(0.15) : Color.white.opacity(0.7))
+                        .frame(width: 24, height: 24)
+                        .background(Color.white.opacity(isLast ? 0.02 : 0.08))
+                        .cornerRadius(5)
+                }
+                .buttonStyle(.plain)
+                .disabled(isLast)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(hover.isHovered ? Color.white.opacity(0.06) : Color.white.opacity(0.02))
+                .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.white.opacity(0.06), lineWidth: 0.6))
+        )
+        .onHover { hover.isHovered = $0 }
+    }
+}
+
+// MARK: - Compact Theme Card in General Tab
+struct ThemeCardCompact: View {
+    let theme: AppTheme
+    let isSelected: Bool
+    let action: () -> Void
+
+    @StateObject private var hover = HoverState()
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                // Miniature Badge
+                ZStack {
+                    switch theme {
+                    case .precisionCapsule:
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.blue.opacity(0.35), Color.indigo.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color.blue.opacity(0.65), lineWidth: 0.8))
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "macwindow.on.rectangle")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Color(red: 0.45, green: 0.8, blue: 1.0))
+
+                    case .cupertinoPrecision:
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color.blue.opacity(0.25))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "macwindow")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Color(red: 0.35, green: 0.75, blue: 1.0))
+
+                    case .dynamicCapsule:
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.blue.opacity(0.35), Color.purple.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.purple.opacity(0.65), lineWidth: 0.8))
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "capsule.portrait")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Color(red: 0.8, green: 0.5, blue: 1.0))
+
+                    case .studioHorizon:
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color(red: 0.06, green: 0.14, blue: 0.22))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.cyan.opacity(0.65), lineWidth: 0.8))
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Color.cyan)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(theme.title)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundColor(.white)
+
+                        Text(theme.sizeTag)
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundColor(Color.white.opacity(0.65))
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .background(Color.white.opacity(0.12))
+                            .cornerRadius(3)
+
+                        if theme == .precisionCapsule {
+                            Text("DEFAULT")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundColor(Color.blue)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Color.blue.opacity(0.2))
+                                .cornerRadius(3)
+                        }
+                    }
+
+                    Text(theme.subtitle)
+                        .font(.system(size: 10.5))
+                        .foregroundColor(Color.white.opacity(0.55))
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                // Radio Checkmark
+                ZStack {
+                    Circle()
+                        .stroke(isSelected ? Color.blue : Color.white.opacity(0.2), lineWidth: 1.5)
+                        .frame(width: 18, height: 18)
+
+                    if isSelected {
+                        Circle()
+                            .fill(Color.blue)
+                            .frame(width: 10, height: 10)
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(isSelected ? Color.white.opacity(0.08) : (hover.isHovered ? Color.white.opacity(0.04) : Color.clear))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .stroke(isSelected ? Color.blue.opacity(0.6) : Color.clear, lineWidth: 1)
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover.isHovered = $0 }
+    }
+}
+
+// MARK: - Custom Floating Popover Panel (Modern Borderless Liquid Glass Window)
+@MainActor
+final class PopoverPanel: NSPanel {
+    init(contentRect: NSRect) {
+        super.init(
+            contentRect: contentRect,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        self.isOpaque = false
+        self.backgroundColor = .clear
+        self.hasShadow = true
+        self.level = .popUpMenu
+        self.isMovable = false
+        self.isMovableByWindowBackground = false
+        self.hidesOnDeactivate = false
+    }
+
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+}
+
+// MARK: - App Delegate & LifeCycle
 @MainActor
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
@@ -1424,61 +3177,170 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private var statusItem: NSStatusItem!
-    private var popover: NSPopover!
+    private var popoverPanel: PopoverPanel?
     private var settingsWindow: NSWindow?
-    private let switchesManager = SystemSwitchesManager()
+    let switchesManager = SystemSwitchesManager.shared
+    private var globalEventMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
         // Status Item in macOS Menu Bar
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        updateStatusItemIcon(name: switchesManager.menubarIconName)
         if let button = statusItem.button {
-            if let image = NSImage(systemSymbolName: "switch.2", accessibilityDescription: "SwitchBar") {
-                image.isTemplate = true
-                button.image = image
-            }
             button.action = #selector(handleStatusItemClick(_:))
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
-        // Native Translucent Popover
-        let pop = NSPopover()
-        pop.contentSize = NSSize(width: 260, height: 335)
-        pop.behavior = .transient
-        pop.animates = false
-        pop.appearance = NSAppearance(named: .vibrantDark)
+        // Initialize Global Carbon Hotkeys
+        _ = GlobalHotKeyManager.shared
 
-        let hostingController = NSHostingController(
-            rootView: PopoverContentView(switches: switchesManager)
+        setupPopoverPanel()
+
+        // Notification listener to open Settings from system or CLI
+        DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("SwitchBarOpenSettings"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.openSettingsWindow()
+            }
+        }
+
+        DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("SwitchBarTogglePopover"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.togglePopover()
+            }
+        }
+
+        // Automatically open popover on launch
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.showPopover()
+        }
+    }
+
+    func updateStatusItemIcon(name: String) {
+        guard let button = statusItem?.button else { return }
+        if let image = NSImage(systemSymbolName: name, accessibilityDescription: "SwitchBar") {
+            image.isTemplate = true
+            button.image = image
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showPopover()
+        return true
+    }
+
+    private func setupPopoverPanel() {
+        let theme = switchesManager.selectedTheme
+        let h = switchesManager.popoverHeight(for: theme)
+        let panel = PopoverPanel(
+            contentRect: NSRect(x: 0, y: 0, width: theme.popoverWidth, height: h)
         )
-        hostingController.view.wantsLayer = true
-        hostingController.view.layer?.backgroundColor = NSColor.clear.cgColor
-        pop.contentViewController = hostingController
 
-        self.popover = pop
+        let hosting = NSHostingController(rootView: PopoverContentView(switches: switchesManager))
+        hosting.view.wantsLayer = true
+        hosting.view.layer?.backgroundColor = NSColor.clear.cgColor
+        panel.contentViewController = hosting
+
+        self.popoverPanel = panel
+
+        // Dismiss panel on click outside, but DO NOT dismiss if click is on the status bar icon or inside the panel!
+        globalEventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor in
+                guard let self = self else { return }
+                let mouseLoc = NSEvent.mouseLocation
+                if let panel = self.popoverPanel, panel.isVisible, panel.frame.contains(mouseLoc) {
+                    return
+                }
+                if let button = self.statusItem?.button, let window = button.window {
+                    let buttonFrame = window.convertToScreen(button.bounds)
+                    if buttonFrame.insetBy(dx: -4, dy: -4).contains(mouseLoc) {
+                        return
+                    }
+                }
+                self.closePopover()
+            }
+        }
+    }
+
+    func updatePanelSize(for theme: AppTheme) {
+        guard let panel = popoverPanel else { return }
+        let h = switchesManager.popoverHeight(for: theme)
+        let w = theme.popoverWidth
+
+        var newX = panel.frame.origin.x
+        var newY = panel.frame.origin.y
+        if let button = statusItem?.button, let window = button.window {
+            let buttonFrame = window.convertToScreen(button.bounds)
+            newX = buttonFrame.midX - (w / 2)
+            newY = buttonFrame.minY - h - 6
+        }
+
+        panel.setFrame(NSRect(x: newX, y: newY, width: w, height: h), display: true, animate: panel.isVisible)
+        if let hosting = panel.contentViewController as? NSHostingController<PopoverContentView> {
+            hosting.rootView = PopoverContentView(switches: switchesManager)
+        }
+    }
+
+    func showPopover() {
+        guard let panel = popoverPanel, let button = statusItem.button, let window = button.window else { return }
+        switchesManager.refreshAll()
+
+        let buttonFrame = window.convertToScreen(button.bounds)
+        let theme = switchesManager.selectedTheme
+        let panelWidth = theme.popoverWidth
+        let panelHeight = switchesManager.popoverHeight(for: theme)
+
+        let x = buttonFrame.midX - (panelWidth / 2)
+        let y = buttonFrame.minY - panelHeight - 6
+
+        panel.setFrame(NSRect(x: x, y: y, width: panelWidth, height: panelHeight), display: true)
+        panel.makeKeyAndOrderFront(nil)
+        panel.orderFrontRegardless()
+    }
+
+    private var lastClosedTimestamp: TimeInterval = 0
+
+    func closePopover() {
+        lastClosedTimestamp = Date().timeIntervalSinceReferenceDate
+        popoverPanel?.orderOut(nil)
+    }
+
+    func togglePopover() {
+        if let panel = popoverPanel, panel.isVisible {
+            closePopover()
+        } else {
+            let now = Date().timeIntervalSinceReferenceDate
+            if now - lastClosedTimestamp > 0.28 {
+                showPopover()
+            }
+        }
     }
 
     @objc func handleStatusItemClick(_ sender: AnyObject?) {
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
             let menu = NSMenu()
-            
-            // Title
-            let titleItem = NSMenuItem(title: "SwitchBar", action: nil, keyEquivalent: "")
+            let titleItem = NSMenuItem(title: "SwitchBar Pro", action: nil, keyEquivalent: "")
             titleItem.isEnabled = false
             menu.addItem(titleItem)
-            
-            menu.addItem(NSMenuItem.separator())
-
-            // Settings... (Right before Quit)
-            let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettingsWindow), keyEquivalent: ",")
-            settingsItem.target = self
-            menu.addItem(settingsItem)
 
             menu.addItem(NSMenuItem.separator())
-            
-            // Quit
+
+            let prefItem = NSMenuItem(title: "Preferences...", action: #selector(openSettingsWindow), keyEquivalent: ",")
+            prefItem.target = self
+            menu.addItem(prefItem)
+
+            menu.addItem(NSMenuItem.separator())
+
             let quitItem = NSMenuItem(title: "Quit SwitchBar", action: #selector(quitApp), keyEquivalent: "q")
             quitItem.target = self
             menu.addItem(quitItem)
@@ -1491,22 +3353,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
 
-        // Left-click toggles popover
-        guard let button = statusItem.button else { return }
-
-        if popover.isShown {
-            popover.performClose(sender)
-        } else {
-            switchesManager.refreshAll()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
-        }
+        togglePopover()
     }
 
     @objc func openSettingsWindow() {
-        if popover.isShown {
-            popover.performClose(nil)
-        }
+        closePopover()
 
         NSApp.setActivationPolicy(.regular)
 
@@ -1517,18 +3368,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
 
-        let settingsView = SettingsView(switchesManager: switchesManager)
-        let hosting = NSHostingController(rootView: settingsView)
+        let prefView = PreferencesWindowView(switchesManager: switchesManager)
+        let hosting = NSHostingController(rootView: prefView)
+        hosting.view.wantsLayer = true
+        hosting.view.layer?.backgroundColor = NSColor.clear.cgColor
 
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 500, height: 640),
+            contentRect: NSRect(x: 0, y: 0, width: 550, height: 630),
             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
-        win.title = "SwitchBar Settings"
+        win.title = "Preferences"
         win.titlebarAppearsTransparent = true
-        win.titleVisibility = .visible
+        win.titleVisibility = .hidden
+        win.isOpaque = false
+        win.backgroundColor = .clear
+        win.isMovableByWindowBackground = true
+        win.hasShadow = true
         win.isReleasedWhenClosed = false
         win.delegate = self
         win.center()

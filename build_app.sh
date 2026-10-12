@@ -39,6 +39,8 @@ cat << 'EOF' > "$APP_BUNDLE/Contents/Info.plist"
     <string>AppIcon</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>SwitchBar requires access to toggle system settings.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>SwitchBar requires Bluetooth access to connect to AirPods.</string>
 </dict>
 </plist>
 EOF
