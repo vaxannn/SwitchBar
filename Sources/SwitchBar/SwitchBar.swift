@@ -1381,7 +1381,8 @@ struct ModernToggle: View {
 }
 
 // MARK: - Hover State Manager
-class HoverState: ObservableObject {
+@MainActor
+final class HoverState: ObservableObject {
     @Published var isHovered: Bool = false
 }
 
@@ -3159,6 +3160,11 @@ final class PopoverPanel: NSPanel {
         self.hidesOnDeactivate = false
     }
 
+    override func orderOut(_ sender: Any?) {
+        self.contentView?.removeAllToolTips()
+        super.orderOut(sender)
+    }
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 }
@@ -3286,9 +3292,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         panel.setFrame(NSRect(x: newX, y: newY, width: w, height: h), display: true, animate: panel.isVisible)
-        if let hosting = panel.contentViewController as? NSHostingController<PopoverContentView> {
-            hosting.rootView = PopoverContentView(switches: switchesManager)
-        }
     }
 
     func showPopover() {
