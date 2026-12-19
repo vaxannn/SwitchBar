@@ -1,26 +1,58 @@
-# SwitchBar 🎛️
+# SwitchBar
 
 <p align="center">
   <img src="Resources/AppIcon.png" width="128" height="128" alt="SwitchBar Icon" />
 </p>
 
-A lightweight, native macOS menu bar utility for quick system toggles.
+<p align="center">
+  <strong>A lightweight, native macOS Menu Bar utility for instant system toggles and quick controls.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/vaxannn/SwitchBar/releases/latest">
+    <img src="https://img.shields.io/github/v/release/vaxannn/SwitchBar?style=for-the-badge&label=Download%20DMG&color=2ea44f" alt="Download Latest Release" />
+  </a>
+  <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 13+" />
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift" />
+</p>
+
+---
 
 ## Features
-- **Dark Mode**: Instantly toggle macOS Dark / Light mode with real-time system sync.
-- **Native Frosted Glass UI**: Seamless Control Center aesthetic matching Apple's design language.
-- **Zero-lag & Lightweight**: Built purely in Swift & SwiftUI with AppKit accessory mode (no Dock clutter).
+
+- **Display & Appearance:** One-click toggles for **Dark Mode**, **True Tone**, **Night Shift**, **Hide Desktop Icons**, **Screen Saver**, and **Screen Mirroring**.
+- **Focus & Productivity:** **Keep Awake** (with inline duration picker), **Do Not Disturb** live sync, and **Show Hidden Files** in Finder.
+- **Audio & Hardware:** **Mute Microphone**, one-tap **AirPods** quick connect via native `IOBluetooth`, and **Screen Clean Mode** (full-screen black overlay that locks keyboard input while cleaning your display).
+- **Liquid Glass Themes:** Multiple compact Control Center-inspired themes (*Cupertino Dynamic Pro*, *Cupertino Precision*, *Dynamic Capsule*, *Studio Horizon*) with native `.hudWindow` frosted vibrancy.
+- **Zero Dock Clutter:** Runs cleanly as a pure AppKit menu bar accessory app (`LSUIElement`) with minimal memory and CPU footprint.
+
+---
+
+## Download & Install
+
+1. Download **`SwitchBar-1.0.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/SwitchBar/releases/latest).
+2. Open the `.dmg` and drag **SwitchBar** into **Applications**.
+3. **First launch (unsigned open-source build):** If macOS Gatekeeper blocks launch, run once in Terminal:
+   ```bash
+   xattr -cr /Applications/SwitchBar.app
+   ```
+   Then open **SwitchBar** from Applications.
+
+---
 
 ## Requirements
-- macOS 13.0 (Ventura) or newer
-- Swift 5.9+ / Swift 6.0+
 
-## Build & Run
+- macOS 13.0 (Ventura) or newer
+- Swift 5.9+ / Swift 6 (if building from source)
+
+---
+
+## Build from Source
 
 ```bash
-# Build SwitchBar.app bundle
+# Build release bundle and install to /Applications
 ./build_app.sh
 
-# Launch application
-open SwitchBar.app
+# Launch SwitchBar
+open /Applications/SwitchBar.app
 ```
