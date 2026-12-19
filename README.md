@@ -13,6 +13,7 @@
     <img src="https://img.shields.io/github/v/release/vaxannn/SwitchBar?style=for-the-badge&label=Download%20DMG&color=2ea44f" alt="Download Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 13+" />
+  <img src="https://img.shields.io/badge/Apple-Notarized-2ea44f?style=for-the-badge&logo=apple&logoColor=white" alt="Apple Notarized" />
   <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift" />
 </p>
 
@@ -31,12 +32,7 @@
 ## Download & Install
 
 1. Download **`SwitchBar-1.0.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/SwitchBar/releases/latest).
-2. Open the `.dmg` and drag **SwitchBar** into **Applications**.
-3. **First launch (unsigned open-source build):** If macOS Gatekeeper blocks launch, run once in Terminal:
-   ```bash
-   xattr -cr /Applications/SwitchBar.app
-   ```
-   Then open **SwitchBar** from Applications.
+2. Open the `.dmg`, drag **SwitchBar** into **Applications**, and launch — signed with Apple Developer ID and notarized by Apple for instant Gatekeeper approval.
 
 ---
 
