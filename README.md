@@ -25,13 +25,14 @@
 - **Focus & Productivity:** **Keep Awake** (with inline duration picker), **Do Not Disturb** live sync, and **Show Hidden Files** in Finder.
 - **Audio & Hardware:** **Mute Microphone**, one-tap **AirPods** quick connect via native `IOBluetooth`, and **Screen Clean Mode** (full-screen black overlay that locks keyboard input while cleaning your display).
 - **Liquid Glass Themes:** Multiple compact Control Center-inspired themes (*Cupertino Dynamic Pro*, *Cupertino Precision*, *Dynamic Capsule*, *Studio Horizon*) with native `.hudWindow` frosted vibrancy.
+- **Bilingual Interface (`EN` / `HY`):** Launches in English by default with instant switching between English (`EN`) and Armenian (`HY`) in Preferences.
 - **Zero Dock Clutter:** Runs cleanly as a pure AppKit menu bar accessory app (`LSUIElement`) with minimal memory and CPU footprint.
 
 ---
 
 ## Download & Install
 
-1. Download **`SwitchBar-1.0.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/SwitchBar/releases/latest).
+1. Download **`SwitchBar-1.1.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/SwitchBar/releases/latest).
 2. Open the `.dmg`, drag **SwitchBar** into **Applications**, and launch — signed with Apple Developer ID and notarized by Apple for instant Gatekeeper approval.
 
 ---

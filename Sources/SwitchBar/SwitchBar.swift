@@ -7,6 +7,40 @@ import CoreGraphics
 import Carbon
 import ServiceManagement
 
+// MARK: - Bilingual Localization (English Default / Armenian)
+enum SwitchBarLanguage: String, CaseIterable, Identifiable, Sendable {
+    case en = "en"
+    case hy = "hy"
+
+    var id: String { rawValue }
+
+    var shortCode: String {
+        switch self {
+        case .en: return "EN"
+        case .hy: return "HY"
+        }
+    }
+
+    var displayName: String {
+        switch self {
+        case .en: return "English (EN)"
+        case .hy: return "Հայերեն (HY)"
+        }
+    }
+}
+
+func sbLoc(_ en: String, hy: String, lang: SwitchBarLanguage) -> String {
+    lang == .en ? en : hy
+}
+
+func sbAppVersion() -> String {
+    (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.0"
+}
+
+func sbAppBuild() -> String {
+    (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "2"
+}
+
 // MARK: - Liquid Glass App Themes (Cupertino Dynamic Pro [DEFAULT], Cupertino Precision, Dynamic Capsule, Studio Horizon)
 enum AppTheme: String, CaseIterable, Identifiable {
     case precisionCapsule = "precisionCapsule" // Design: Cupertino Dynamic Pro (264px) — NEW DEFAULT
@@ -25,12 +59,16 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    var subtitle: String {
+    func subtitle(for lang: SwitchBarLanguage) -> String {
         switch self {
-        case .precisionCapsule: return "Խմբավորված սեկցիաներ & Բալանսավորված ոճ (264px) • Default"
-        case .cupertinoPrecision: return "macOS Sequoia դասական բալանսավորված ոճ (246px)"
-        case .dynamicCapsule: return "Խմբավորված սեկցիաներ & Cyber Violet Glow (280px)"
-        case .studioHorizon: return "Լայն Studio ֆորմատ & Live վիդջեթներ (380px)"
+        case .precisionCapsule:
+            return sbLoc("Grouped sections & balanced style (264px) • Default", hy: "Խմբավորված սեկցիաներ և բալանսավորված ոճ (264px) • Լռելյայն", lang: lang)
+        case .cupertinoPrecision:
+            return sbLoc("Classic macOS minimalist list style (246px)", hy: "macOS դասական մինիմալիստական ոճ (246px)", lang: lang)
+        case .dynamicCapsule:
+            return sbLoc("Grouped sections & Cyber Violet Glow (280px)", hy: "Խմբավորված սեկցիաներ և Cyber Violet Glow (280px)", lang: lang)
+        case .studioHorizon:
+            return sbLoc("Wide Studio layout & live quick widgets (380px)", hy: "Լայն Studio ֆորմատ և live վիդջեթներ (380px)", lang: lang)
         }
     }
 
@@ -61,6 +99,14 @@ enum SwitchCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { rawValue }
+
+    func localizedTitle(for lang: SwitchBarLanguage) -> String {
+        switch self {
+        case .display:  return sbLoc("DISPLAY & AMBIENCE", hy: "ԷԿՐԱՆ ԵՎ ՄԻՋԱՎԱՅՐ", lang: lang)
+        case .desktop:  return sbLoc("DESKTOP & PRODUCTIVITY", hy: "ԱՇԽԱՏԱՍԵՂԱՆ ԵՎ ՌԵԺԻՄ", lang: lang)
+        case .hardware: return sbLoc("HARDWARE & TOOLS", hy: "ՍԱՐՔԱՎՈՐՈՒՄ ԵՎ ԳՈՐԾԻՔՆԵՐ", lang: lang)
+        }
+    }
 }
 
 // MARK: - Switch Type Definition (All 13 Switch Features)
@@ -93,20 +139,31 @@ enum SwitchType: String, CaseIterable, Identifiable, Codable {
     }
 
     var title: String {
+        localizedTitle(for: .en)
+    }
+
+    func localizedTitle(for lang: SwitchBarLanguage) -> String {
         switch self {
-        case .hideDesktop: return "Hide Desktop Icons"
-        case .darkMode: return "Dark Mode"
-        case .keepAwake: return "Keep Awake"
-        case .screenSaver: return "Screen Saver"
-        case .airPods: return "AirPods Pro 2 "
-        case .nightShift: return "Night Shift"
-        case .trueTone: return "True Tone"
-        case .screenResolution: return "Screen Resolution"
-        case .screenClean: return "Screen Clean Mode"
-        case .muteMic: return "Mute Microphone"
-        case .doNotDisturb: return "Do Not Disturb"
-        case .screenMirroring: return "Screen Mirroring"
-        case .showHiddenFiles: return "Show Hidden Files"
+        case .hideDesktop:      return sbLoc("Hide Desktop Icons", hy: "Թաքցնել աշխատասեղանը", lang: lang)
+        case .darkMode:         return sbLoc("Dark Mode", hy: "Մութ ռեժիմ", lang: lang)
+        case .keepAwake:        return sbLoc("Keep Awake", hy: "Արթուն պահել", lang: lang)
+        case .screenSaver:      return sbLoc("Screen Saver", hy: "Էկրանապահ", lang: lang)
+        case .airPods:          return "AirPods Pro 2 "
+        case .nightShift:       return sbLoc("Night Shift", hy: "Գիշերային ռեժիմ", lang: lang)
+        case .trueTone:         return "True Tone"
+        case .screenResolution: return sbLoc("Screen Resolution", hy: "Էկրանի չափսեր", lang: lang)
+        case .screenClean:      return sbLoc("Screen Clean Mode", hy: "Էկրանի մաքրում", lang: lang)
+        case .muteMic:          return sbLoc("Mute Microphone", hy: "Անջատել միկրոֆոնը", lang: lang)
+        case .doNotDisturb:     return sbLoc("Do Not Disturb", hy: "Չանհանգստացնել", lang: lang)
+        case .screenMirroring:  return sbLoc("Screen Mirroring", hy: "Էկրանի հեռարձակում", lang: lang)
+        case .showHiddenFiles:  return sbLoc("Show Hidden Files", hy: "Գաղտնի ֆայլեր", lang: lang)
+        }
+    }
+
+    func compactRowTitle(for lang: SwitchBarLanguage) -> String {
+        switch self {
+        case .screenClean: return sbLoc("Screen Clean", hy: "Էկրանի մաքրում", lang: lang)
+        default: return localizedTitle(for: lang)
         }
     }
 
@@ -128,21 +185,34 @@ enum SwitchType: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var itemDescription: String {
+    func itemDescription(for lang: SwitchBarLanguage) -> String {
         switch self {
-        case .hideDesktop: return "Մաքրել աշխատասեղանը (Hide / Reveal desktop items)"
-        case .darkMode: return "Մութ և լուսավոր ռեժիմների ակնթարթային անջատիչ"
-        case .keepAwake: return "Արգելել Mac-ի քունը (1h, 2h, 5h, ∞ ժամանակաչափով)"
-        case .screenSaver: return "Անմիջապես ակտիվացնել macOS Screen Saver-ը"
-        case .airPods: return "Միացնել / անջատել զուգակցված AirPods ականջակալները"
-        case .nightShift: return "Տաքացնել էկրանի երանգը աչքերի հանգստի համար"
-        case .trueTone: return "Հարմարեցնել էկրանը սենյակի լուսավորությանը"
-        case .screenResolution: return "Էկրանի մասշտաբի և կետայնության կարգավորումներ"
-        case .screenClean: return "Սևացնել էկրանն ու կողպել ստեղները անվտանգ մաքրելու համար"
-        case .muteMic: return "Համակարգային մուտքային խոսափողի ապարատային անջատում"
-        case .doNotDisturb: return "Անջատել բոլոր ծանուցումները (Focus / DND)"
-        case .screenMirroring: return "Էկրանի հեռարձակում iPad-ին կամ Apple TV-ին"
-        case .showHiddenFiles: return "Finder-ում ցույց տալ / թաքցնել գաղտնի ֆայլերը"
+        case .hideDesktop:
+            return sbLoc("Hide or reveal all icons on your desktop", hy: "Մաքրել աշխատասեղանը (թաքցնել / ցուցադրել)", lang: lang)
+        case .darkMode:
+            return sbLoc("Instant toggle between Dark and Light appearance", hy: "Մութ և լուսավոր ռեժիմների ակնթարթային անջատիչ", lang: lang)
+        case .keepAwake:
+            return sbLoc("Prevent Mac from sleeping (1h, 2h, 5h, ∞ timer)", hy: "Արգելել Mac-ի քունը (1h, 2h, 5h, ∞ ժամանակաչափով)", lang: lang)
+        case .screenSaver:
+            return sbLoc("Start macOS Screen Saver immediately", hy: "Անմիջապես ակտիվացնել macOS Screen Saver-ը", lang: lang)
+        case .airPods:
+            return sbLoc("Connect or disconnect paired AirPods", hy: "Միացնել / անջատել զուգակցված AirPods ականջակալները", lang: lang)
+        case .nightShift:
+            return sbLoc("Warm display colors to reduce eye strain", hy: "Տաքացնել էկրանի երանգը աչքերի հանգստի համար", lang: lang)
+        case .trueTone:
+            return sbLoc("Adapt display colors to ambient room lighting", hy: "Հարմարեցնել էկրանը սենյակի լուսավորությանը", lang: lang)
+        case .screenResolution:
+            return sbLoc("Open display scaling & resolution settings", hy: "Էկրանի մասշտաբի և կետայնության կարգավորումներ", lang: lang)
+        case .screenClean:
+            return sbLoc("Black out screen & lock input for safe cleaning", hy: "Սևացնել էկրանն ու կողպել ստեղները անվտանգ մաքրելու համար", lang: lang)
+        case .muteMic:
+            return sbLoc("Hardware-mute the default system microphone", hy: "Համակարգային մուտքային խոսափողի ապարատային անջատում", lang: lang)
+        case .doNotDisturb:
+            return sbLoc("Silence all incoming notifications (Focus / DND)", hy: "Անջատել բոլոր ծանուցումները (Focus / DND)", lang: lang)
+        case .screenMirroring:
+            return sbLoc("Mirror display to iPad or Apple TV", hy: "Էկրանի հեռարձակում iPad-ին կամ Apple TV-ին", lang: lang)
+        case .showHiddenFiles:
+            return sbLoc("Show or hide dotfiles and hidden items in Finder", hy: "Finder-ում ցույց տալ / թաքցնել գաղտնի ֆայլերը", lang: lang)
         }
     }
 }
@@ -357,6 +427,7 @@ final class ScreenResolutionManager {
 final class ScreenCleanManager {
     static let shared = ScreenCleanManager()
     private var cleanWindows: [NSWindow] = []
+    private var keyMonitor: Any?
     private(set) var isActive: Bool = false
 
     func activate(onDismiss: @escaping () -> Void) {
@@ -364,6 +435,7 @@ final class ScreenCleanManager {
         isActive = true
 
         cleanWindows.removeAll()
+        let lang = SystemSwitchesManager.shared.language
 
         for screen in NSScreen.screens {
             let win = NSWindow(
@@ -378,7 +450,7 @@ final class ScreenCleanManager {
             win.isOpaque = false
             win.ignoresMouseEvents = false
 
-            let cleanView = ScreenCleanOverlayView {
+            let cleanView = ScreenCleanOverlayView(language: lang) {
                 self.deactivate()
                 onDismiss()
             }
@@ -386,11 +458,24 @@ final class ScreenCleanManager {
             win.makeKeyAndOrderFront(nil)
             cleanWindows.append(win)
         }
+
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            if event.keyCode == 53 { // ESC
+                self?.deactivate()
+                onDismiss()
+                return nil
+            }
+            return nil // Absorb all other keys while cleaning
+        }
     }
 
     func deactivate() {
         guard isActive else { return }
         isActive = false
+        if let monitor = keyMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyMonitor = nil
+        }
         for w in cleanWindows {
             w.orderOut(nil)
         }
@@ -399,6 +484,7 @@ final class ScreenCleanManager {
 }
 
 struct ScreenCleanOverlayView: View {
+    let language: SwitchBarLanguage
     let onExit: () -> Void
 
     var body: some View {
@@ -415,11 +501,15 @@ struct ScreenCleanOverlayView: View {
                         .foregroundColor(.blue)
                 }
 
-                Text("Screen Clean Mode Active")
+                Text(sbLoc("Screen Clean Mode Active", hy: "Էկրանի մաքրման ռեժիմն ակտիվ է", lang: language))
                     .font(.system(size: 24, weight: .bold))
                     .foregroundColor(.white)
 
-                Text("Մաքրեք Ձեր Mac-ի էկրանն ու ստեղնաշարը առանց պատահական կտտոցների։")
+                Text(sbLoc(
+                    "Clean your Mac's display and keyboard safely without accidental clicks or keystrokes.",
+                    hy: "Մաքրեք Ձեր Mac-ի էկրանն ու ստեղնաշարը առանց պատահական կտտոցների։",
+                    lang: language
+                ))
                     .font(.system(size: 13.5))
                     .foregroundColor(Color.white.opacity(0.7))
                     .multilineTextAlignment(.center)
@@ -428,7 +518,7 @@ struct ScreenCleanOverlayView: View {
                 Button(action: onExit) {
                     HStack(spacing: 8) {
                         Image(systemName: "xmark.circle.fill")
-                        Text("Դուրս գալ (Exit Clean Mode)")
+                        Text(sbLoc("Exit Clean Mode", hy: "Դուրս գալ մաքրման ռեժիմից", lang: language))
                             .fontWeight(.semibold)
                     }
                     .font(.system(size: 13.5))
@@ -442,7 +532,7 @@ struct ScreenCleanOverlayView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 10)
 
-                Text("Կարող եք նաև սեղմել ESC դուրս գալու համար")
+                Text(sbLoc("You can also press ESC to exit", hy: "Կարող եք նաև սեղմել ESC դուրս գալու համար", lang: language))
                     .font(.system(size: 11.5))
                     .foregroundColor(Color.white.opacity(0.45))
             }
@@ -915,6 +1005,20 @@ final class SystemSwitchesManager: ObservableObject {
     @Published var isScreenMirroring: Bool = false
     @Published var isMuteMic: Bool = false
     @Published var isDoNotDisturb: Bool = false
+
+    // Language (Default: English "en")
+    @Published var language: SwitchBarLanguage = {
+        if let raw = UserDefaults.standard.string(forKey: "switchbar_language_v1"),
+           let lang = SwitchBarLanguage(rawValue: raw) {
+            return lang
+        }
+        return .en
+    }() {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: "switchbar_language_v1")
+            AppDelegate.shared.updateWindowTitles()
+        }
+    }
 
     // Menubar Icon
     @Published var menubarIconName: String = {
@@ -1491,16 +1595,17 @@ struct KeepAwakeRowView: View {
     @StateObject private var hover = HoverState()
 
     var body: some View {
+        let lang = switches.language
         VStack(spacing: 4) {
             // Main Keep Awake Row
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 // Left Clickable Area (Icon + Title / Subtitle)
                 Button(action: {
                     withAnimation(.spring(response: 0.22, dampingFraction: 0.72)) {
                         switches.setKeepAwake(!switches.keepAwake, duration: switches.keepAwakeDuration.isEmpty ? "5h" : switches.keepAwakeDuration)
                     }
                 }) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 9) {
                         // Glass Icon Badge
                         ZStack {
                             if switches.keepAwake {
@@ -1534,48 +1639,56 @@ struct KeepAwakeRowView: View {
                         }
                         .frame(width: theme == .studioHorizon ? 22 : 26, height: theme == .studioHorizon ? 22 : 26)
 
-                        // Labels
+                        // Labels — fixedSize + high layoutPriority prevents "Keep Awa..." truncation
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("Keep Awake")
+                            Text(SwitchType.keepAwake.localizedTitle(for: lang))
                                 .font(.system(size: theme == .studioHorizon ? 11 : 12.5, weight: .medium))
                                 .foregroundColor(Color.white.opacity(0.96))
                                 .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
 
                             if !switches.keepAwake {
-                                Text("5 hours")
+                                Text(sbLoc("5 hours", hy: "5 ժամ", lang: lang))
                                     .font(.system(size: 9.5))
                                     .foregroundColor(Color.white.opacity(0.5))
+                                    .lineLimit(1)
                             }
                         }
+                        .layoutPriority(2)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
 
-                // Clickable active badge: expands / collapses duration picker
+                // Compact active duration pill: expands / collapses duration picker without crowding title
                 if switches.keepAwake {
                     Button(action: {
                         switches.toggleKeepAwakePicker()
                     }) {
                         HStack(spacing: 3) {
-                            Text("\(switches.keepAwakeDuration) active")
-                                .font(.system(size: 9.5, weight: .semibold))
+                            Circle()
+                                .fill(Color(red: 0.40, green: 0.86, blue: 1.0))
+                                .frame(width: 4.5, height: 4.5)
+                            Text(switches.keepAwakeDuration)
+                                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
                             Image(systemName: switches.isKeepAwakePickerExpanded ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 7.5, weight: .bold))
+                                .font(.system(size: 7, weight: .bold))
                         }
-                        .foregroundColor(Color(red: 0.40, green: 0.80, blue: 1.0))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .foregroundColor(Color(red: 0.45, green: 0.84, blue: 1.0))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2.5)
                         .background(
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            Capsule()
                                 .fill(Color.blue.opacity(0.24))
-                                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.blue.opacity(0.5), lineWidth: 0.6))
+                                .overlay(Capsule().stroke(Color.blue.opacity(0.5), lineWidth: 0.6))
                         )
                     }
                     .buttonStyle(.plain)
+                    .help(sbLoc("Change Keep Awake duration", hy: "Փոխել արթուն մնալու տևողությունը", lang: lang))
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 2)
 
                 // Toggle switch button
                 Button(action: {
@@ -1597,8 +1710,14 @@ struct KeepAwakeRowView: View {
 
             // Inline Duration Selector: [ 1 Hour ] [ 2 Hours ] [ 5 Hours ] [ ∞ Infinite ]
             if switches.keepAwake && switches.isKeepAwakePickerExpanded {
+                let durations: [(String, String)] = [
+                    ("1h", sbLoc("1 Hour", hy: "1 ժամ", lang: lang)),
+                    ("2h", sbLoc("2 Hours", hy: "2 ժամ", lang: lang)),
+                    ("5h", sbLoc("5 Hours", hy: "5 ժամ", lang: lang)),
+                    ("∞", sbLoc("Infinite", hy: "Անսահման", lang: lang))
+                ]
                 HStack(spacing: 3) {
-                    ForEach([("1h", "1 Hour"), ("2h", "2 Hours"), ("5h", "5 Hours"), ("∞", "Infinite")], id: \.0) { item in
+                    ForEach(durations, id: \.0) { item in
                         let isCur = switches.keepAwakeDuration == item.0
                         Button(action: {
                             withAnimation(.easeInOut(duration: 0.16)) {
@@ -1607,6 +1726,8 @@ struct KeepAwakeRowView: View {
                         }) {
                             Text(item.1)
                                 .font(.system(size: 8.5, weight: isCur ? .bold : .medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                                 .foregroundColor(isCur ? .white : Color.white.opacity(0.70))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 4)
@@ -1665,6 +1786,7 @@ struct FooterIconButton: View {
                 )
         }
         .buttonStyle(.plain)
+        .help(help)
         .onHover { hovering in
             hover.isHovered = hovering
         }
@@ -1733,7 +1855,8 @@ struct PopoverContentView: View {
     // Categorized sections + Cupertino precision aesthetic + tight hugging
     // ==============================================================
     private var precisionCapsuleView: some View {
-        VStack(spacing: 0) {
+        let lang = switches.language
+        return VStack(spacing: 0) {
             let activeConfigs = switches.switchConfigs.filter { $0.isEnabled }
             let visibleCategories = SwitchCategory.allCases.filter { cat in
                 activeConfigs.contains { $0.type.category == cat }
@@ -1742,7 +1865,7 @@ struct PopoverContentView: View {
             VStack(spacing: 5) {
                 ForEach(visibleCategories) { cat in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(cat.title)
+                        Text(cat.localizedTitle(for: lang))
                             .font(.system(size: 8.5, weight: .bold))
                             .foregroundColor(Color.white.opacity(0.42))
                             .padding(.horizontal, 6)
@@ -1775,7 +1898,7 @@ struct PopoverContentView: View {
 
             // Cupertino Dynamic Footer
             HStack {
-                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                FooterIconButton(icon: "gearshape", help: sbLoc("Preferences", hy: "Կարգավորումներ", lang: lang)) {
                     AppDelegate.shared.openSettingsWindow()
                 }
 
@@ -1784,7 +1907,7 @@ struct PopoverContentView: View {
                 Button(action: {
                     AppDelegate.shared.openSettingsWindow()
                 }) {
-                    Text("Customize")
+                    Text(sbLoc("Customize", hy: "Կարգավորել", lang: lang))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.90))
                         .padding(.horizontal, 12)
@@ -1797,7 +1920,7 @@ struct PopoverContentView: View {
 
                 Spacer()
 
-                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                FooterIconButton(icon: "power", help: sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang)) {
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -1810,7 +1933,8 @@ struct PopoverContentView: View {
     // DESIGN 2: Cupertino Precision (246px) — Minimalist Flat List
     // ==============================================================
     private var cupertinoPrecisionView: some View {
-        VStack(spacing: 0) {
+        let lang = switches.language
+        return VStack(spacing: 0) {
             VStack(spacing: 2) {
                 ForEach(switches.switchConfigs.filter { $0.isEnabled }) { config in
                     viewForSwitch(type: config.type, theme: .cupertinoPrecision)
@@ -1826,7 +1950,7 @@ struct PopoverContentView: View {
 
             // Cupertino Footer
             HStack {
-                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                FooterIconButton(icon: "gearshape", help: sbLoc("Preferences", hy: "Կարգավորումներ", lang: lang)) {
                     AppDelegate.shared.openSettingsWindow()
                 }
 
@@ -1835,7 +1959,7 @@ struct PopoverContentView: View {
                 Button(action: {
                     AppDelegate.shared.openSettingsWindow()
                 }) {
-                    Text("Customize")
+                    Text(sbLoc("Customize", hy: "Կարգավորել", lang: lang))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.85))
                         .padding(.horizontal, 12)
@@ -1847,7 +1971,7 @@ struct PopoverContentView: View {
 
                 Spacer()
 
-                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                FooterIconButton(icon: "power", help: sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang)) {
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -1861,7 +1985,8 @@ struct PopoverContentView: View {
     // Categorized sections + Cyber Violet Glow + tight hugging
     // ==============================================================
     private var dynamicCapsuleView: some View {
-        VStack(spacing: 0) {
+        let lang = switches.language
+        return VStack(spacing: 0) {
             let activeConfigs = switches.switchConfigs.filter { $0.isEnabled }
             let visibleCategories = SwitchCategory.allCases.filter { cat in
                 activeConfigs.contains { $0.type.category == cat }
@@ -1870,7 +1995,7 @@ struct PopoverContentView: View {
             VStack(spacing: 6) {
                 ForEach(visibleCategories) { cat in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(cat.title)
+                        Text(cat.localizedTitle(for: lang))
                             .font(.system(size: 8.5, weight: .bold))
                             .foregroundColor(Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.85))
                             .padding(.horizontal, 6)
@@ -1902,7 +2027,7 @@ struct PopoverContentView: View {
                 .padding(.vertical, 3)
 
             HStack {
-                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                FooterIconButton(icon: "gearshape", help: sbLoc("Preferences", hy: "Կարգավորումներ", lang: lang)) {
                     AppDelegate.shared.openSettingsWindow()
                 }
 
@@ -1911,7 +2036,7 @@ struct PopoverContentView: View {
                 Button(action: {
                     AppDelegate.shared.openSettingsWindow()
                 }) {
-                    Text("Customize Capsule")
+                    Text(sbLoc("Customize Capsule", hy: "Կարգավորել", lang: lang))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.90))
                         .padding(.horizontal, 12)
@@ -1924,7 +2049,7 @@ struct PopoverContentView: View {
 
                 Spacer()
 
-                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                FooterIconButton(icon: "power", help: sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang)) {
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -1937,7 +2062,8 @@ struct PopoverContentView: View {
     // DESIGN 5: Studio Horizon Pro (380px)
     // ==============================================================
     private var studioHorizonView: some View {
-        VStack(spacing: 0) {
+        let lang = switches.language
+        return VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
                 // Left Column: Fast Toggles (215px)
                 VStack(spacing: 1.5) {
@@ -1952,11 +2078,11 @@ struct PopoverContentView: View {
                     // Keep Awake Widget
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("KEEP AWAKE")
+                            Text(sbLoc("KEEP AWAKE", hy: "ԱՐԹՈՒՆ", lang: lang))
                                 .font(.system(size: 8.5, weight: .bold))
                                 .foregroundColor(Color.blue.opacity(0.85))
                             Spacer()
-                            Text(switches.keepAwake ? "ON" : "OFF")
+                            Text(switches.keepAwake ? sbLoc("ON", hy: "ՄԻԱՑ.", lang: lang) : sbLoc("OFF", hy: "ԱՆՋ.", lang: lang))
                                 .font(.system(size: 8.5, weight: .bold))
                                 .foregroundColor(switches.keepAwake ? .green : Color.white.opacity(0.4))
                         }
@@ -1997,7 +2123,7 @@ struct PopoverContentView: View {
                             Text("AIRPODS PRO")
                                 .font(.system(size: 8.5, weight: .bold))
                             Spacer()
-                            Text(switches.isAirPodsConnected ? "88%" : "OFF")
+                            Text(switches.isAirPodsConnected ? "88%" : sbLoc("OFF", hy: "ԱՆՋ.", lang: lang))
                                 .font(.system(size: 8.5, weight: .bold))
                                 .foregroundColor(switches.isAirPodsConnected ? .green : Color.white.opacity(0.4))
                         }
@@ -2006,7 +2132,7 @@ struct PopoverContentView: View {
                         Button(action: {
                             switches.setAirPods(!switches.isAirPodsConnected)
                         }) {
-                            Text(switches.isAirPodsConnected ? "Disconnect" : "Connect Now")
+                            Text(switches.isAirPodsConnected ? sbLoc("Disconnect", hy: "Անջատել", lang: lang) : sbLoc("Connect Now", hy: "Միացնել", lang: lang))
                                 .font(.system(size: 9.5, weight: .medium))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
@@ -2049,7 +2175,7 @@ struct PopoverContentView: View {
                 .padding(.vertical, 3)
 
             HStack {
-                FooterIconButton(icon: "gearshape", help: "Preferences") {
+                FooterIconButton(icon: "gearshape", help: sbLoc("Preferences", hy: "Կարգավորումներ", lang: lang)) {
                     AppDelegate.shared.openSettingsWindow()
                 }
 
@@ -2061,7 +2187,7 @@ struct PopoverContentView: View {
 
                 Spacer()
 
-                FooterIconButton(icon: "power", help: "Quit SwitchBar") {
+                FooterIconButton(icon: "power", help: sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang)) {
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -2073,11 +2199,12 @@ struct PopoverContentView: View {
     // Helper to generate dynamic switch rows
     @ViewBuilder
     func viewForSwitch(type: SwitchType, theme: AppTheme) -> some View {
+        let lang = switches.language
         switch type {
         case .hideDesktop:
             SwitchRow(
                 iconName: "square.grid.3x3.fill",
-                title: "Hide Desktop Icons",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.hideDesktopIcons,
                 theme: theme
             ) { switches.setHideDesktopIcons($0) }
@@ -2085,8 +2212,8 @@ struct PopoverContentView: View {
         case .darkMode:
             SwitchRow(
                 iconName: "moon.stars.fill",
-                title: "Dark Mode",
-                tag: switches.isDarkMode ? "Dark" : "Light",
+                title: type.compactRowTitle(for: lang),
+                tag: switches.isDarkMode ? sbLoc("Dark", hy: "Մուգ", lang: lang) : sbLoc("Light", hy: "Բաց", lang: lang),
                 isOn: $switches.isDarkMode,
                 theme: theme
             ) { switches.setDarkMode($0) }
@@ -2097,7 +2224,7 @@ struct PopoverContentView: View {
         case .screenSaver:
             SwitchRow(
                 iconName: "display",
-                title: "Screen Saver",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.isScreenSaver,
                 theme: theme
             ) { _ in switches.triggerScreenSaver() }
@@ -2106,7 +2233,9 @@ struct PopoverContentView: View {
             SwitchRow(
                 iconName: "airpodspro",
                 title: switches.airPodsName,
-                subtitle: switches.isAirPodsConnected ? "Connected • 88%" : "Tap to connect",
+                subtitle: switches.isAirPodsConnected
+                    ? sbLoc("Connected • 88%", hy: "Միացված • 88%", lang: lang)
+                    : sbLoc("Tap to connect", hy: "Սեղմեք միացնելու համար", lang: lang),
                 isOn: $switches.isAirPodsConnected,
                 theme: theme
             ) { switches.setAirPods($0) }
@@ -2114,7 +2243,7 @@ struct PopoverContentView: View {
         case .nightShift:
             SwitchRow(
                 iconName: "lamp.desk.fill",
-                title: "Night Shift",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.isNightShift,
                 theme: theme
             ) { switches.setNightShift($0) }
@@ -2122,7 +2251,7 @@ struct PopoverContentView: View {
         case .trueTone:
             SwitchRow(
                 iconName: "sun.max.fill",
-                title: "True Tone",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.isTrueTone,
                 theme: theme
             ) { switches.setTrueTone($0) }
@@ -2130,7 +2259,7 @@ struct PopoverContentView: View {
         case .screenResolution:
             SwitchRow(
                 iconName: "arrow.up.left.and.arrow.down.right",
-                title: "Screen Resolution",
+                title: type.compactRowTitle(for: lang),
                 subtitle: switches.resolutionText,
                 isOn: $switches.isResolutionMode,
                 theme: theme
@@ -2139,8 +2268,8 @@ struct PopoverContentView: View {
         case .screenClean:
             SwitchRow(
                 iconName: "sparkles",
-                title: "Screen Clean",
-                subtitle: switches.isScreenClean ? "Cleaning mode active" : nil,
+                title: type.compactRowTitle(for: lang),
+                subtitle: switches.isScreenClean ? sbLoc("Cleaning mode active", hy: "Մաքրման ռեժիմն ակտիվ է", lang: lang) : nil,
                 isOn: $switches.isScreenClean,
                 theme: theme
             ) { switches.setScreenClean($0) }
@@ -2148,7 +2277,7 @@ struct PopoverContentView: View {
         case .muteMic:
             SwitchRow(
                 iconName: "mic.slash.fill",
-                title: "Mute Microphone",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.isMuteMic,
                 theme: theme
             ) { switches.setMuteMic($0) }
@@ -2156,7 +2285,7 @@ struct PopoverContentView: View {
         case .doNotDisturb:
             SwitchRow(
                 iconName: "moon.fill",
-                title: "Do Not Disturb",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.isDoNotDisturb,
                 theme: theme
             ) { switches.setDoNotDisturb($0) }
@@ -2164,7 +2293,7 @@ struct PopoverContentView: View {
         case .screenMirroring:
             SwitchRow(
                 iconName: "rectangle.on.rectangle",
-                title: "Screen Mirroring",
+                title: type.compactRowTitle(for: lang),
                 subtitle: switches.mirrorTargetDevice,
                 isOn: $switches.isScreenMirroring,
                 theme: theme
@@ -2173,7 +2302,7 @@ struct PopoverContentView: View {
         case .showHiddenFiles:
             SwitchRow(
                 iconName: "eye.fill",
-                title: "Show Hidden Files",
+                title: type.compactRowTitle(for: lang),
                 isOn: $switches.showHiddenFiles,
                 theme: theme
             ) { switches.setShowHiddenFiles($0) }
@@ -2190,6 +2319,15 @@ enum PreferencesTab: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    func localizedTitle(for lang: SwitchBarLanguage) -> String {
+        switch self {
+        case .general:   return sbLoc("General", hy: "Ընդհանուր", lang: lang)
+        case .customize: return sbLoc("Customize", hy: "Կարգավորել", lang: lang)
+        case .shortcuts: return sbLoc("Shortcuts", hy: "Կոմբինացիա", lang: lang)
+        case .about:     return sbLoc("About", hy: "Ծրագրի մասին", lang: lang)
+        }
+    }
+
     var icon: String {
         switch self {
         case .general: return "gearshape"
@@ -2200,9 +2338,10 @@ enum PreferencesTab: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Toolbar Tab Button (Exact replica of user's reference screenshot)
+// MARK: - Toolbar Tab Button
 struct ToolbarTabButton: View {
     let tab: PreferencesTab
+    let language: SwitchBarLanguage
     let isSelected: Bool
     let action: () -> Void
 
@@ -2216,11 +2355,14 @@ struct ToolbarTabButton: View {
                     .foregroundColor(isSelected ? Color(red: 0.1, green: 0.55, blue: 1.0) : Color.white.opacity(0.65))
                     .frame(height: 24)
 
-                Text(tab.rawValue)
+                Text(tab.localizedTitle(for: language))
                     .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundColor(isSelected ? Color(red: 0.1, green: 0.55, blue: 1.0) : Color.white.opacity(0.70))
             }
-            .frame(width: 70, height: 50)
+            .frame(minWidth: 74, maxWidth: 92, minHeight: 50, maxHeight: 50)
+            .padding(.horizontal, 4)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(
@@ -2331,18 +2473,20 @@ struct PreferencesWindowView: View {
 
     // Top Header & Tabs Row
     private var topToolbarView: some View {
-        VStack(spacing: 6) {
+        let lang = switchesManager.language
+        return VStack(spacing: 6) {
             // Preferences Window Title
-            Text("Preferences")
+            Text(sbLoc("Preferences", hy: "Կարգավորումներ", lang: lang))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(Color.white.opacity(0.85))
                 .padding(.top, 10)
 
             // 4 Toolbar Icon Buttons
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 ForEach(PreferencesTab.allCases) { tab in
                     ToolbarTabButton(
                         tab: tab,
+                        language: lang,
                         isSelected: state.currentTab == tab
                     ) {
                         withAnimation(.easeInOut(duration: 0.15)) {
@@ -2357,15 +2501,16 @@ struct PreferencesWindowView: View {
     }
 
     // ==============================================================
-    // TAB 1: GENERAL (Matching user's screenshot + 3 Themes selection)
+    // TAB 1: GENERAL
     // ==============================================================
     private var generalTabView: some View {
-        ScrollView(showsIndicators: true) {
+        let lang = switchesManager.language
+        return ScrollView(showsIndicators: true) {
             VStack(alignment: .leading, spacing: 14) {
 
                 // 1. Start at Login
                 HStack(alignment: .center, spacing: 14) {
-                    Text("Start:")
+                    Text(sbLoc("Start:", hy: "Մեկնարկ՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2374,7 +2519,7 @@ struct PreferencesWindowView: View {
                         get: { switchesManager.isStartAtLogin },
                         set: { switchesManager.toggleStartAtLogin($0) }
                     )) {
-                        Text("Start at Login")
+                        Text(sbLoc("Start at Login", hy: "Միացնել Mac-ի հետ", lang: lang))
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundColor(.white)
                     }
@@ -2383,9 +2528,43 @@ struct PreferencesWindowView: View {
                     Spacer()
                 }
 
-                // 2. Menubar Icon
+                // 2. Language (EN / HY)
                 HStack(alignment: .center, spacing: 14) {
-                    Text("Menubar Icon:")
+                    Text(sbLoc("Language:", hy: "Լեզու՝", lang: lang))
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(Color.white.opacity(0.70))
+                        .frame(width: 110, alignment: .trailing)
+
+                    HStack(spacing: 6) {
+                        ForEach(SwitchBarLanguage.allCases) { option in
+                            let isSelected = switchesManager.language == option
+                            Button(action: {
+                                withAnimation(.easeOut(duration: 0.15)) {
+                                    switchesManager.language = option
+                                }
+                            }) {
+                                Text(option.displayName)
+                                    .font(.system(size: 11.5, weight: isSelected ? .semibold : .regular))
+                                    .foregroundColor(isSelected ? .white : Color.white.opacity(0.75))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 5)
+                                    .background(isSelected ? Color.blue : Color.white.opacity(0.08))
+                                    .cornerRadius(6)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .stroke(isSelected ? Color.blue : Color.white.opacity(0.14), lineWidth: 0.8)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Spacer()
+                }
+
+                // 3. Menubar Icon
+                HStack(alignment: .center, spacing: 14) {
+                    Text(sbLoc("Menubar Icon:", hy: "Մենյուի իկոն՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2417,9 +2596,9 @@ struct PreferencesWindowView: View {
                     Spacer()
                 }
 
-                // 3. Theme / Design Picker (Requested by user in audio: 2, 4, 5)
+                // 4. Theme / Design Picker
                 HStack(alignment: .top, spacing: 14) {
-                    Text("Theme / Design:")
+                    Text(sbLoc("Theme / Design:", hy: "Թեմա / Ոճ՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2429,6 +2608,7 @@ struct PreferencesWindowView: View {
                         ForEach(AppTheme.allCases) { theme in
                             ThemeCardCompact(
                                 theme: theme,
+                                language: lang,
                                 isSelected: switchesManager.selectedTheme == theme
                             ) {
                                 withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
@@ -2440,9 +2620,9 @@ struct PreferencesWindowView: View {
                     .frame(maxWidth: .infinity)
                 }
 
-                // 4. Screen Mirroring Target
+                // 5. Screen Mirroring Target
                 HStack(alignment: .top, spacing: 14) {
-                    Text("Mirror Target:")
+                    Text(sbLoc("Mirror Target:", hy: "Հեռարձակում՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2470,7 +2650,7 @@ struct PreferencesWindowView: View {
                             }
                         }
 
-                        TextField("Անհատական սարք (Custom Device)", text: $switchesManager.mirrorTargetDevice)
+                        TextField(sbLoc("Custom Device", hy: "Անհատական սարք", lang: lang), text: $switchesManager.mirrorTargetDevice)
                             .textFieldStyle(.roundedBorder)
                             .font(.system(size: 11))
                             .frame(maxWidth: 240)
@@ -2478,9 +2658,9 @@ struct PreferencesWindowView: View {
                     Spacer()
                 }
 
-                // 5. Updates
+                // 6. Updates
                 HStack(alignment: .top, spacing: 14) {
-                    Text("Updates:")
+                    Text(sbLoc("Updates:", hy: "Թարմացումներ՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2496,12 +2676,12 @@ struct PreferencesWindowView: View {
                             HStack(spacing: 6) {
                                 if state.updateCheckState == "checking" {
                                     ProgressView().scaleEffect(0.5).frame(width: 12, height: 12)
-                                    Text("Checking...")
+                                    Text(sbLoc("Checking...", hy: "Ստուգվում է...", lang: lang))
                                 } else if state.updateCheckState == "latest" {
                                     Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-                                    Text("SwitchBar is up to date!")
+                                    Text(sbLoc("SwitchBar is up to date!", hy: "SwitchBar-ը թարմացված է։", lang: lang))
                                 } else {
-                                    Text("Check for Updates")
+                                    Text(sbLoc("Check for Updates", hy: "Ստուգել թարմացումները", lang: lang))
                                 }
                             }
                             .font(.system(size: 12, weight: .medium))
@@ -2514,16 +2694,20 @@ struct PreferencesWindowView: View {
                         }
                         .buttonStyle(.plain)
 
-                        Text("Current Version: 2.0.0 (440) Liquid Glass Edition")
+                        Text(sbLoc(
+                            "Current Version: \(sbAppVersion()) (\(sbAppBuild())) Liquid Glass Edition",
+                            hy: "Ընթացիկ տարբերակ՝ \(sbAppVersion()) (\(sbAppBuild())) Liquid Glass",
+                            lang: lang
+                        ))
                             .font(.system(size: 11))
                             .foregroundColor(Color.white.opacity(0.55))
                     }
                     Spacer()
                 }
 
-                // 6. Support
+                // 7. Support
                 HStack(alignment: .top, spacing: 14) {
-                    Text("Support:")
+                    Text(sbLoc("Support:", hy: "Աջակցություն՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2531,9 +2715,11 @@ struct PreferencesWindowView: View {
 
                     VStack(alignment: .leading, spacing: 5) {
                         Button(action: {
-                            NSWorkspace.shared.open(URL(string: "mailto:support@switchbar.app?subject=SwitchBar%20Feedback")!)
+                            if let url = URL(string: "https://github.com/vaxannn/SwitchBar/issues") {
+                                NSWorkspace.shared.open(url)
+                            }
                         }) {
-                            Text("Send Feedback")
+                            Text(sbLoc("Send Feedback", hy: "Ուղարկել կարծիք", lang: lang))
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 14)
@@ -2545,13 +2731,15 @@ struct PreferencesWindowView: View {
                         .buttonStyle(.plain)
 
                         HStack(spacing: 4) {
-                            Text("Product Forum:")
+                            Text(sbLoc("Project Page:", hy: "Ծրագրի էջ՝", lang: lang))
                                 .font(.system(size: 11))
                                 .foregroundColor(Color.white.opacity(0.55))
                             Button(action: {
-                                NSWorkspace.shared.open(URL(string: "https://reddit.com/r/switchbar")!)
+                                if let url = URL(string: "https://github.com/vaxannn/SwitchBar") {
+                                    NSWorkspace.shared.open(url)
+                                }
                             }) {
-                                Text("Reddit/oneswitch")
+                                Text("github.com/vaxannn/SwitchBar")
                                     .font(.system(size: 11))
                                     .foregroundColor(Color(red: 0.25, green: 0.65, blue: 1.0))
                                     .underline()
@@ -2562,9 +2750,9 @@ struct PreferencesWindowView: View {
                     Spacer()
                 }
 
-                // 7. Quit
+                // 8. Quit
                 HStack(alignment: .center, spacing: 14) {
-                    Text("Quit:")
+                    Text(sbLoc("Quit:", hy: "Ելք՝", lang: lang))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.70))
                         .frame(width: 110, alignment: .trailing)
@@ -2572,7 +2760,7 @@ struct PreferencesWindowView: View {
                     Button(action: {
                         AppDelegate.shared.quitApp()
                     }) {
-                        Text("Quit SwitchBar")
+                        Text(sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Color.white.opacity(0.90))
                             .padding(.horizontal, 16)
@@ -2595,15 +2783,23 @@ struct PreferencesWindowView: View {
     // TAB 2: CUSTOMIZE (Reordering & Visibility of Switches)
     // ==============================================================
     private var customizeTabView: some View {
-        VStack(spacing: 0) {
+        let lang = switchesManager.language
+        let enabledCount = switchesManager.switchConfigs.filter { $0.isEnabled }.count
+        let totalCount = switchesManager.switchConfigs.count
+
+        return VStack(spacing: 0) {
             // Explanation Header
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("ACTIVE SWITCHES & ORDERING")
+                    Text(sbLoc("ACTIVE SWITCHES & ORDERING", hy: "ԱԿՏԻՎ ԿՈՃԱԿՆԵՐ ԵՎ ԴԱՍԱՎՈՐՈՒԹՅՈՒՆ", lang: lang))
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(Color.white.opacity(0.55))
 
-                    Text("Ընտրեք որ կոճակները երևան SwitchBar-ում և փոխեք դասավորության հերթականությունը։")
+                    Text(sbLoc(
+                        "Choose which switches appear in SwitchBar and customize their order.",
+                        hy: "Ընտրեք որ կոճակները երևան SwitchBar-ում և փոխեք դասավորության հերթականությունը։",
+                        lang: lang
+                    ))
                         .font(.system(size: 11.5))
                         .foregroundColor(Color.white.opacity(0.65))
                 }
@@ -2618,7 +2814,7 @@ struct PreferencesWindowView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 10))
-                        Text("Reset Order")
+                        Text(sbLoc("Reset Order", hy: "Վերականգնել", lang: lang))
                             .font(.system(size: 11, weight: .medium))
                     }
                     .foregroundColor(Color.white.opacity(0.75))
@@ -2641,6 +2837,7 @@ struct PreferencesWindowView: View {
                     ForEach(Array(switchesManager.switchConfigs.enumerated()), id: \.element.id) { index, item in
                         CustomizeSwitchRow(
                             config: item,
+                            language: lang,
                             index: index,
                             isFirst: index == 0,
                             isLast: index == switchesManager.switchConfigs.count - 1,
@@ -2670,7 +2867,11 @@ struct PreferencesWindowView: View {
 
             // Footer Count
             HStack {
-                Text("\(switchesManager.switchConfigs.filter { $0.isEnabled }.count) of \(switchesManager.switchConfigs.count) switches active in SwitchBar menu")
+                Text(sbLoc(
+                    "\(enabledCount) of \(totalCount) switches active in SwitchBar menu",
+                    hy: "\(enabledCount) / \(totalCount) կոճակ ակտիվ է SwitchBar մենյուում",
+                    lang: lang
+                ))
                     .font(.system(size: 11))
                     .foregroundColor(Color.white.opacity(0.5))
 
@@ -2682,7 +2883,7 @@ struct PreferencesWindowView: View {
                     HStack(spacing: 5) {
                         Image(systemName: "eye.fill")
                             .font(.system(size: 10))
-                        Text("Preview Popover")
+                        Text(sbLoc("Preview Popover", hy: "Դիտել մենյուն", lang: lang))
                             .font(.system(size: 11, weight: .medium))
                     }
                     .foregroundColor(.white)
@@ -2702,22 +2903,27 @@ struct PreferencesWindowView: View {
     // TAB 3: SHORTCUTS (System-Wide Carbon Global Hotkeys)
     // ==============================================================
     private var shortcutsTabView: some View {
-        VStack(spacing: 0) {
+        let lang = switchesManager.language
+        return VStack(spacing: 0) {
             // Header
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("GLOBAL KEYBOARD SHORTCUTS")
+                    Text(sbLoc("GLOBAL KEYBOARD SHORTCUTS", hy: "ՀԱՄԱԿԱՐԳԱՅԻՆ ՍՏԵՂՆԱՇԱՐԱՅԻՆ ԿՈՄԲԻՆԱՑԻԱՆԵՐ", lang: lang))
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(Color.white.opacity(0.55))
 
-                    Text("Mac-ի ցանկացած ծրագրից սեղմեք նշված ստեղները SwitchBar-ի ֆունկցիաները միացնելու համար։")
+                    Text(sbLoc(
+                        "Press any shortcut from anywhere on macOS to trigger SwitchBar actions.",
+                        hy: "Mac-ի ցանկացած ծրագրից սեղմեք նշված ստեղները SwitchBar-ի ֆունկցիաները միացնելու համար։",
+                        lang: lang
+                    ))
                         .font(.system(size: 11.5))
                         .foregroundColor(Color.white.opacity(0.65))
                 }
 
                 Spacer()
 
-                Toggle("Active", isOn: Binding(
+                Toggle(sbLoc("Active", hy: "Ակտիվ", lang: lang), isOn: Binding(
                     get: { GlobalHotKeyManager.shared.isEnabled },
                     set: { GlobalHotKeyManager.shared.isEnabled = $0 }
                 ))
@@ -2733,6 +2939,8 @@ struct PreferencesWindowView: View {
             ScrollView(showsIndicators: true) {
                 VStack(spacing: 8) {
                     ForEach(GlobalHotKeyManager.shared.shortcuts) { sc in
+                        let title = sc.type?.localizedTitle(for: lang)
+                            ?? sbLoc("Toggle SwitchBar Popover", hy: "Բացել / փակել SwitchBar-ը", lang: lang)
                         HStack(spacing: 12) {
                             // Icon Badge
                             ZStack {
@@ -2747,7 +2955,7 @@ struct PreferencesWindowView: View {
                             }
 
                             // Title
-                            Text(sc.title)
+                            Text(title)
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.white)
 
@@ -2774,11 +2982,11 @@ struct PreferencesWindowView: View {
                                     if state.testedShortcutId == sc.id {
                                         Image(systemName: "checkmark.circle.fill")
                                             .foregroundColor(.green)
-                                        Text("Executed!")
+                                        Text(sbLoc("Executed!", hy: "Կատարվեց", lang: lang))
                                             .font(.system(size: 11, weight: .bold))
                                             .foregroundColor(.green)
                                     } else {
-                                        Text("Փորձարկել")
+                                        Text(sbLoc("Test", hy: "Փորձարկել", lang: lang))
                                             .font(.system(size: 11, weight: .medium))
                                             .foregroundColor(Color.white.opacity(0.85))
                                     }
@@ -2810,7 +3018,8 @@ struct PreferencesWindowView: View {
     // TAB 4: ABOUT (App info, Version, Branding)
     // ==============================================================
     private var aboutTabView: some View {
-        VStack(spacing: 16) {
+        let lang = switchesManager.language
+        return VStack(spacing: 16) {
             Spacer()
 
             // Large Glowing App Icon
@@ -2858,11 +3067,11 @@ struct PreferencesWindowView: View {
                         .cornerRadius(4)
                 }
 
-                Text("Version 2.0.0 (Build 440)")
+                Text(sbLoc("Version \(sbAppVersion()) (Build \(sbAppBuild()))", hy: "Տարբերակ \(sbAppVersion()) (Build \(sbAppBuild()))", lang: lang))
                     .font(.system(size: 12))
                     .foregroundColor(Color.white.opacity(0.55))
 
-                Text("Liquid Frosted Glass System Utility for macOS")
+                Text(sbLoc("Liquid Frosted Glass System Utility for macOS", hy: "macOS-ի Liquid Glass արագ համակարգային կառավարիչ", lang: lang))
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundColor(Color.white.opacity(0.8))
                     .padding(.top, 2)
@@ -2879,7 +3088,11 @@ struct PreferencesWindowView: View {
 
             Divider().background(Color.white.opacity(0.1)).frame(maxWidth: 380)
 
-            Text("Նախագծված է հատուկ macOS Sequoia-ի համար՝ նվիրված արագությանը, մինիմալիզմին և կատարյալ դիզայնին։")
+            Text(sbLoc(
+                "Designed natively for macOS with a focus on speed, minimalism, and crisp Liquid Glass design.",
+                hy: "Նախագծված է հատուկ macOS-ի համար՝ նվիրված արագությանը, մինիմալիզմին և մաքուր դիզայնին։",
+                lang: lang
+            ))
                 .font(.system(size: 11))
                 .foregroundColor(Color.white.opacity(0.55))
                 .multilineTextAlignment(.center)
@@ -2887,9 +3100,11 @@ struct PreferencesWindowView: View {
 
             HStack(spacing: 12) {
                 Button(action: {
-                    NSWorkspace.shared.open(URL(string: "https://github.com/vaxannn/SwitchBar")!)
+                    if let url = URL(string: "https://github.com/vaxannn/SwitchBar/releases") {
+                        NSWorkspace.shared.open(url)
+                    }
                 }) {
-                    Text("GitHub Releases")
+                    Text(sbLoc("GitHub Releases", hy: "GitHub թողարկումներ", lang: lang))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.85))
                         .padding(.horizontal, 14)
@@ -2900,9 +3115,11 @@ struct PreferencesWindowView: View {
                 .buttonStyle(.plain)
 
                 Button(action: {
-                    NSWorkspace.shared.open(URL(string: "mailto:support@switchbar.app")!)
+                    if let url = URL(string: "https://github.com/vaxannn/SwitchBar/issues") {
+                        NSWorkspace.shared.open(url)
+                    }
                 }) {
-                    Text("Contact Developer")
+                    Text(sbLoc("Report Issue", hy: "Հայտնել խնդրի մասին", lang: lang))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(Color.white.opacity(0.85))
                         .padding(.horizontal, 14)
@@ -2945,6 +3162,7 @@ struct AboutFeatureBadge: View {
 // MARK: - Customize Switch Row Component (Checkbox + Move Up / Down)
 struct CustomizeSwitchRow: View {
     let config: SwitchConfig
+    let language: SwitchBarLanguage
     let index: Int
     let isFirst: Bool
     let isLast: Bool
@@ -2978,11 +3196,11 @@ struct CustomizeSwitchRow: View {
 
             // Info
             VStack(alignment: .leading, spacing: 2) {
-                Text(config.type.title)
+                Text(config.type.localizedTitle(for: language))
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundColor(config.isEnabled ? .white : Color.white.opacity(0.45))
 
-                Text(config.type.itemDescription)
+                Text(config.type.itemDescription(for: language))
                     .font(.system(size: 10.5))
                     .foregroundColor(Color.white.opacity(0.45))
                     .lineLimit(1)
@@ -3029,6 +3247,7 @@ struct CustomizeSwitchRow: View {
 // MARK: - Compact Theme Card in General Tab
 struct ThemeCardCompact: View {
     let theme: AppTheme
+    let language: SwitchBarLanguage
     let isSelected: Bool
     let action: () -> Void
 
@@ -3093,7 +3312,7 @@ struct ThemeCardCompact: View {
                             .cornerRadius(3)
 
                         if theme == .precisionCapsule {
-                            Text("DEFAULT")
+                            Text(sbLoc("DEFAULT", hy: "ԼՌԵԼՅԱՅՆ", lang: language))
                                 .font(.system(size: 8, weight: .bold))
                                 .foregroundColor(Color.blue)
                                 .padding(.horizontal, 4)
@@ -3103,7 +3322,7 @@ struct ThemeCardCompact: View {
                         }
                     }
 
-                    Text(theme.subtitle)
+                    Text(theme.subtitle(for: language))
                         .font(.system(size: 10.5))
                         .foregroundColor(Color.white.opacity(0.55))
                         .lineLimit(1)
@@ -3331,6 +3550,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func handleStatusItemClick(_ sender: AnyObject?) {
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
+            let lang = switchesManager.language
             let menu = NSMenu()
             let titleItem = NSMenuItem(title: "SwitchBar Pro", action: nil, keyEquivalent: "")
             titleItem.isEnabled = false
@@ -3338,13 +3558,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
             menu.addItem(NSMenuItem.separator())
 
-            let prefItem = NSMenuItem(title: "Preferences...", action: #selector(openSettingsWindow), keyEquivalent: ",")
+            let prefItem = NSMenuItem(
+                title: sbLoc("Preferences...", hy: "Կարգավորումներ...", lang: lang),
+                action: #selector(openSettingsWindow),
+                keyEquivalent: ","
+            )
             prefItem.target = self
             menu.addItem(prefItem)
 
             menu.addItem(NSMenuItem.separator())
 
-            let quitItem = NSMenuItem(title: "Quit SwitchBar", action: #selector(quitApp), keyEquivalent: "q")
+            let quitItem = NSMenuItem(
+                title: sbLoc("Quit SwitchBar", hy: "Դուրս գալ SwitchBar-ից", lang: lang),
+                action: #selector(quitApp),
+                keyEquivalent: "q"
+            )
             quitItem.target = self
             menu.addItem(quitItem)
 
@@ -3359,12 +3587,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         togglePopover()
     }
 
+    func updateWindowTitles() {
+        let lang = switchesManager.language
+        settingsWindow?.title = sbLoc("SwitchBar Preferences", hy: "SwitchBar Կարգավորումներ", lang: lang)
+    }
+
     @objc func openSettingsWindow() {
         closePopover()
 
         NSApp.setActivationPolicy(.regular)
 
         if let win = settingsWindow {
+            updateWindowTitles()
             win.makeKeyAndOrderFront(nil)
             win.orderFrontRegardless()
             NSApp.activate(ignoringOtherApps: true)
@@ -3382,7 +3616,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        win.title = "Preferences"
+        win.title = sbLoc("SwitchBar Preferences", hy: "SwitchBar Կարգավորումներ", lang: switchesManager.language)
         win.titlebarAppearsTransparent = true
         win.titleVisibility = .hidden
         win.isOpaque = false
